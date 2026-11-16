@@ -29,8 +29,9 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
   DateTime _selectedDate = DateTime.now();
   DateTime _currentMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
 
-  // Status Filter: 0: All, 1: Pending (Requested), 2: Confirmed, 3: Completed (Visited)
+  // Status Filter: 0: All, 1: Pending (Requested), 2: Confirmed, 3: Completed (Visited), 4: Conflicts
   int _selectedStatusFilter = 0;
+  bool _showAllDays = false;
   String? _processingVisitId;
 
   @override
@@ -68,22 +69,78 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
+    final la = a.toLocal();
+    final lb = b.toLocal();
+    return la.year == lb.year && la.month == lb.month && la.day == lb.day;
+  }
+
+  String _normalizeTimeSlot(String slot) {
+    final s = slot.toLowerCase().trim();
+    if (s.contains('morning') || s.contains('09:00') || s.contains('10:00') || s.contains('11:00')) {
+      return 'morning';
+    }
+    if (s.contains('afternoon') || s.contains('13:00') || s.contains('14:00') || s.contains('15:00') || s.contains('01:00') || s.contains('02:00')) {
+      return 'afternoon';
+    }
+    if (s.contains('evening') || s.contains('16:00') || s.contains('17:00') || s.contains('18:00') || s.contains('04:00') || s.contains('05:00')) {
+      return 'evening';
+    }
+    return s;
+  }
+
+  bool isConflict(PropertyVisitModel a, PropertyVisitModel b) {
+    if (a.visitId == b.visitId) return false;
+    // Cancelled or rejected visits do not cause conflicts
+    if (a.status == PropertyVisitModel.statusCancelled || a.status == PropertyVisitModel.statusRejected) return false;
+    if (b.status == PropertyVisitModel.statusCancelled || b.status == PropertyVisitModel.statusRejected) return false;
+
+    if (!_isSameDay(a.scheduledAt, b.scheduledAt)) return false;
+
+    final slotA = _normalizeTimeSlot(a.timeSlot);
+    final slotB = _normalizeTimeSlot(b.timeSlot);
+    return slotA.isNotEmpty && slotA == slotB;
+  }
+
+  List<PropertyVisitModel> getConflictingVisitsFor(PropertyVisitModel visit) {
+    return _allVisits.where((other) => isConflict(visit, other)).toList();
+  }
+
+  bool hasConflict(PropertyVisitModel visit) {
+    return _allVisits.any((other) => isConflict(visit, other));
+  }
+
+  List<PropertyVisitModel> get allConflictingVisits {
+    return _allVisits.where(hasConflict).toList();
+  }
+
+  bool dayHasConflict(DateTime dayDate) {
+    final loc = dayDate.toLocal();
+    final dayVisits = _visitsByDateMap[DateTime(loc.year, loc.month, loc.day)] ?? [];
+    for (int i = 0; i < dayVisits.length; i++) {
+      for (int j = i + 1; j < dayVisits.length; j++) {
+        if (isConflict(dayVisits[i], dayVisits[j])) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   List<PropertyVisitModel> get _filteredVisits {
-    return _allVisits.where((v) {
-      // Date filter matching selected day
-      final sameDay = _isSameDay(v.scheduledAt, _selectedDate);
-      if (!sameDay) return false;
+    final baseVisits = _allVisits.where((v) {
+      if (_showAllDays || _selectedStatusFilter == 4) return true;
+      return _isSameDay(v.scheduledAt, _selectedDate);
+    }).toList();
 
-      // Status filter
+    return baseVisits.where((v) {
       if (_selectedStatusFilter == 1) {
         return v.status == PropertyVisitModel.statusRequested;
       } else if (_selectedStatusFilter == 2) {
         return v.status == PropertyVisitModel.statusConfirmed;
       } else if (_selectedStatusFilter == 3) {
         return v.status == PropertyVisitModel.statusCompleted;
+      } else if (_selectedStatusFilter == 4) {
+        return hasConflict(v);
       }
       return true;
     }).toList();
@@ -92,7 +149,8 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
   Map<DateTime, List<PropertyVisitModel>> get _visitsByDateMap {
     final map = <DateTime, List<PropertyVisitModel>>{};
     for (final v in _allVisits) {
-      final key = DateTime(v.scheduledAt.year, v.scheduledAt.month, v.scheduledAt.day);
+      final loc = v.scheduledAt.toLocal();
+      final key = DateTime(loc.year, loc.month, loc.day);
       map.putIfAbsent(key, () => []).add(v);
     }
     return map;
@@ -329,31 +387,60 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
             children: [
               const Icon(Icons.event_note_rounded, size: 16, color: primaryCyan),
               const SizedBox(width: 8),
-              Text(
-                'Visits for ${_formatDateHeader(_selectedDate)} (${_filteredVisits.length})',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E293B),
+              Expanded(
+                child: Text(
+                  _showAllDays || _selectedStatusFilter == 4
+                      ? (_selectedStatusFilter == 4
+                          ? 'All Conflicted Visits (${_filteredVisits.length})'
+                          : 'All Scheduled Visits (${_filteredVisits.length})')
+                      : 'Visits for ${_formatDateHeader(_selectedDate)} (${_filteredVisits.length})',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1E293B),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
-              if (!_isSameDay(_selectedDate, DateTime.now()))
+              InkWell(
+                onTap: () {
+                  setState(() => _showAllDays = !_showAllDays);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _showAllDays ? primaryCyan : Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: primaryCyan.withValues(alpha: 0.5)),
+                  ),
+                  child: Text(
+                    _showAllDays ? 'Selected Day' : 'View All',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: _showAllDays ? Colors.white : primaryCyan,
+                    ),
+                  ),
+                ),
+              ),
+              if (!_isSameDay(_selectedDate, DateTime.now())) ...[
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () {
                     setState(() {
+                      _showAllDays = false;
                       _selectedDate = DateTime.now();
                       _currentMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: primaryCyan.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Text(
-                      'Go to Today',
+                      'Today',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -362,9 +449,48 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
         ),
+
+        // Conflict Alert Banner
+        if (!_showAllDays && dayHasConflict(_selectedDate))
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFFCA5A5)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 22),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Schedule Conflict Detected',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                          color: Color(0xFF991B1B),
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Multiple visits are booked for the same time slot on this date. Contact buyers to reschedule.',
+                        style: TextStyle(fontSize: 11, color: Color(0xFFB91C1C)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
 
         // Visits list
         Expanded(
@@ -476,8 +602,10 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
               final isToday = _isSameDay(dayDate, DateTime.now());
 
               final dayVisits = visitsMap[DateTime(dayDate.year, dayDate.month, dayDate.day)] ?? [];
-              final hasPending = dayVisits.any((v) => v.status == PropertyVisitModel.statusRequested || v.status == PropertyVisitModel.statusConfirmed);
+              final hasPending = dayVisits.any((v) => v.status == PropertyVisitModel.statusRequested);
+              final hasConfirmed = dayVisits.any((v) => v.status == PropertyVisitModel.statusConfirmed);
               final hasCompleted = dayVisits.any((v) => v.status == PropertyVisitModel.statusCompleted);
+              final hasConflict = dayHasConflict(dayDate);
 
               return GestureDetector(
                 onTap: () {
@@ -489,68 +617,148 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? primaryCyan
-                        : (isToday ? primaryCyan.withValues(alpha: 0.12) : Colors.transparent),
+                        : (isToday
+                            ? primaryCyan.withValues(alpha: 0.12)
+                            : (hasConflict ? const Color(0xFFFEF2F2) : Colors.transparent)),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected
                           ? primaryCyan
-                          : (isToday ? primaryCyan : Colors.transparent),
-                      width: 1.5,
+                          : (hasConflict
+                              ? const Color(0xFFEF4444)
+                              : (isToday ? primaryCyan : Colors.transparent)),
+                      width: hasConflict ? 1.5 : (isSelected || isToday ? 1.5 : 1.0),
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Text(
-                        '$day',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
-                          color: isSelected
-                              ? Colors.white
-                              : (isToday ? primaryCyan : const Color(0xFF1E293B)),
-                        ),
-                      ),
-                      if (dayVisits.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (hasPending)
-                              Container(
-                                width: 5,
-                                height: 5,
-                                margin: const EdgeInsets.symmetric(horizontal: 1),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? Colors.white : Colors.orangeAccent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            if (hasCompleted)
-                              Container(
-                                width: 5,
-                                height: 5,
-                                margin: const EdgeInsets.symmetric(horizontal: 1),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? Colors.white : const Color(0xFF10B981),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$day',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (hasConflict
+                                      ? const Color(0xFFDC2626)
+                                      : (isToday ? primaryCyan : const Color(0xFF1E293B))),
+                            ),
+                          ),
+                          if (dayVisits.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (hasPending)
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    margin: const EdgeInsets.symmetric(horizontal: 1),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.white : Colors.orangeAccent,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                if (hasConfirmed)
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    margin: const EdgeInsets.symmetric(horizontal: 1),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.white : primaryCyan,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                if (hasCompleted)
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    margin: const EdgeInsets.symmetric(horizontal: 1),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.white : const Color(0xFF10B981),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ],
+                        ],
+                      ),
+                      if (hasConflict)
+                        Positioned(
+                          top: 2,
+                          right: 2,
+                          child: Container(
+                            padding: const EdgeInsets.all(1.5),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFEF4444),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.priority_high_rounded,
+                              size: 8,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
-                      ],
                     ],
                   ),
                 ),
               );
             },
           ),
+          const SizedBox(height: 8),
+
+          // Status & Conflict Dot Legend
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildDotLegend(Colors.orangeAccent, 'Pending'),
+              const SizedBox(width: 10),
+              _buildDotLegend(primaryCyan, 'Confirmed'),
+              const SizedBox(width: 10),
+              _buildDotLegend(const Color(0xFF10B981), 'Visited'),
+              const SizedBox(width: 10),
+              _buildDotLegend(const Color(0xFFEF4444), 'Conflict', isIcon: true),
+            ],
+          ),
         ],
       ),
     );
   }
 
+  Widget _buildDotLegend(Color color, String label, {bool isIcon = false}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isIcon)
+          Container(
+            padding: const EdgeInsets.all(1),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: const Icon(Icons.priority_high_rounded, size: 8, color: Colors.white),
+          )
+        else
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
   Widget _buildStatusFilterRow() {
+    final conflictCount = allConflictingVisits.length;
+
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -560,11 +768,15 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
           children: [
             _buildStatusChip('All Visits', 0),
             const SizedBox(width: 8),
-            _buildStatusChip('Pending (Requested)', 1, color: Colors.orangeAccent),
+            _buildStatusChip('Pending', 1, color: Colors.orangeAccent),
             const SizedBox(width: 8),
             _buildStatusChip('Confirmed', 2, color: primaryCyan),
             const SizedBox(width: 8),
-            _buildStatusChip('Visited (Completed)', 3, color: const Color(0xFF10B981)),
+            _buildStatusChip('Visited', 3, color: const Color(0xFF10B981)),
+            if (conflictCount > 0) ...[
+              const SizedBox(width: 8),
+              _buildStatusChip('⚠️ Conflicts ($conflictCount)', 4, color: const Color(0xFFEF4444)),
+            ],
           ],
         ),
       ),
@@ -679,15 +891,22 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
 
   Widget _buildVisitAgendaCard(PropertyVisitModel item) {
     final isProcessing = _processingVisitId == item.visitId;
+    final conflictingVisits = getConflictingVisitsFor(item);
+    final isConflicted = conflictingVisits.isNotEmpty;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: isConflicted ? const Color(0xFFEF4444) : const Color(0xFFE2E8F0),
+          width: isConflicted ? 1.5 : 1.0,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: isConflicted
+                ? const Color(0xFFEF4444).withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -696,6 +915,34 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Conflict banner if overlapping appointment exists
+          if (isConflicted)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Schedule Conflict: Overlaps with ${conflictingVisits.map((c) => c.propertyTitle).join(", ")} (${item.timeSlot})',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFB91C1C),
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
           // Header: Status badge & TimeSlot
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -724,11 +971,39 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
                     ],
                   ),
                 ),
+                if (isConflicted) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFEF4444)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.warning_rounded, size: 11, color: Color(0xFFEF4444)),
+                        SizedBox(width: 3),
+                        Text(
+                          'CONFLICT',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFEF4444),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const Spacer(),
                 const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF64748B)),
                 const SizedBox(width: 4),
                 Text(
-                  item.timeSlot.isNotEmpty ? item.timeSlot : 'Time slot open',
+                  _showAllDays || _selectedStatusFilter == 4
+                      ? '${_formatDateHeader(item.scheduledAt.toLocal())} • ${item.timeSlot.isNotEmpty ? item.timeSlot : "Anytime"}'
+                      : (item.timeSlot.isNotEmpty ? item.timeSlot : 'Time slot open'),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
