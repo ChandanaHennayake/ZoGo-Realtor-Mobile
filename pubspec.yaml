@@ -58,8 +58,10 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-
   image_path: "assets/images/zogo_app_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/zogo_adaptive_foreground.png"
 
 # ---------------------------------------------------------
 # ZoGo Native Launch Splash
@@ -67,15 +69,13 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#FFFFFF"
-
-  image: "assets/images/zogo_native_logo.png"
-
+  image: "assets/images/zogo_splash_logo.png"
   android: true
   ios: true
   web: false
 
   android_12:
     color: "#FFFFFF"
-    image: "assets/images/zogo_native_logo.png"
+    image: "assets/images/zogo_splash_logo.png"
     icon_background_color: "#FFFFFF"
 
