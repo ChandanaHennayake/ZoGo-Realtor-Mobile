@@ -4,13 +4,14 @@ import '../storage/secure_storage_service.dart';
 
 class ApiConstants {
   static const List<String> candidateBaseUrls = [
-    'http://172.20.10.5:5000',
+    'http://10.88.120.76:5000',
     'http://127.0.0.1:5000',
+    'http://172.20.10.5:5000',
     'http://10.0.2.2:5000',
     'http://192.168.0.200:5000',
   ];
 
-  static const String defaultBaseUrl = 'http://172.20.10.5:5000';
+  static const String defaultBaseUrl = 'http://10.88.120.76:5000';
   static String _currentBaseUrl = defaultBaseUrl;
 
   static String get baseUrl => _currentBaseUrl;
@@ -29,25 +30,31 @@ class ApiConstants {
       _currentBaseUrl = defaultBaseUrl;
     }
 
-    // Auto-probe candidate URLs in background to ensure active connection
-    probeAndAutoSwitch();
+    // Wait briefly for auto-probe so the first API call uses a working endpoint
+    await probeAndAutoSwitch();
   }
 
-  /// Probes candidate URLs and switches to the first responding endpoint
+  /// Probes candidate URLs in parallel and switches to the first responding endpoint
   static Future<String?> probeAndAutoSwitch() async {
-    // Check if current URL is responsive
     if (await pingUrl(_currentBaseUrl)) {
       return _currentBaseUrl;
     }
 
-    // Probe other candidates
-    for (final candidate in candidateBaseUrls) {
-      if (candidate == _currentBaseUrl) continue;
-      if (await pingUrl(candidate)) {
-        debugPrint('ApiConstants: Auto-switched server URL from $_currentBaseUrl to $candidate');
-        await setBaseUrl(candidate);
-        return candidate;
-      }
+    final candidates = candidateBaseUrls.where((c) => c != _currentBaseUrl).toList();
+    if (candidates.isEmpty) return null;
+
+    final results = await Future.wait(
+      candidates.map((candidate) async {
+        final ok = await pingUrl(candidate);
+        return ok ? candidate : null;
+      }),
+    );
+
+    final working = results.whereType<String>().firstOrNull;
+    if (working != null) {
+      debugPrint('ApiConstants: Auto-switched server URL from $_currentBaseUrl to $working');
+      await setBaseUrl(working);
+      return working;
     }
 
     return null;
@@ -55,17 +62,18 @@ class ApiConstants {
 
   /// Pings a server URL to test responsiveness
   static Future<bool> pingUrl(String url) async {
+    final client = HttpClient()..connectionTimeout = const Duration(milliseconds: 1200);
     try {
       final uri = Uri.parse('$url/api/Auth/login');
-      final client = HttpClient()..connectionTimeout = const Duration(milliseconds: 1500);
       final req = await client.postUrl(uri);
       req.headers.set('Content-Type', 'application/json');
       req.write('{}');
-      final resp = await req.close().timeout(const Duration(milliseconds: 1800));
-      client.close();
+      final resp = await req.close().timeout(const Duration(milliseconds: 1500));
       return resp.statusCode > 0;
     } catch (_) {
       return false;
+    } finally {
+      client.close(force: true);
     }
   }
 

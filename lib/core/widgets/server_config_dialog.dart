@@ -32,13 +32,18 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
   static const List<Map<String, String>> presets = [
     {
       'label': 'Active Wi-Fi / Hotspot',
-      'url': 'http://172.20.10.5:5000',
-      'desc': 'Current development host on Wi-Fi network',
+      'url': 'http://10.88.120.76:5000',
+      'desc': 'Current development host on HONOR X6c Wi-Fi',
     },
     {
       'label': 'USB Reverse / Localhost',
       'url': 'http://127.0.0.1:5000',
       'desc': 'Direct USB tether with adb reverse',
+    },
+    {
+      'label': 'Previous Wi-Fi IP',
+      'url': 'http://172.20.10.5:5000',
+      'desc': 'Alternate local Wi-Fi host IP',
     },
     {
       'label': 'Physical Device / Home LAN',
