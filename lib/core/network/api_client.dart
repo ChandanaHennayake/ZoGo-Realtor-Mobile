@@ -18,6 +18,7 @@ class ApiClient {
   Future<Map<String, dynamic>> post(
     String endpoint, {
     Map<String, dynamic>? body,
+    bool isRetry = false,
   }) async {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}$endpoint',
@@ -50,18 +51,56 @@ class ApiClient {
         message: _extractErrorMessage(responseBody, response.statusCode),
       );
     } on SocketException catch (_) {
-      ConnectivityService.instance.notifyOffline();
-      throw const ApiException(
-        statusCode: 0,
-        message: 'No internet connection. Please check your network and try again.',
-      );
+      // Auto-probe other candidate endpoints if the active one failed
+      if (!isRetry) {
+        final newUrl = await ApiConstants.probeAndAutoSwitch();
+        if (newUrl != null && newUrl != uri.origin) {
+          return post(endpoint, body: body, isRetry: true);
+        }
+      }
+
+      final hasInternet = await ConnectivityService.instance.checkConnection();
+      if (!hasInternet) {
+        ConnectivityService.instance.notifyOffline();
+        throw const ApiException(
+          statusCode: 0,
+          message: 'No internet connection. Please check your network and try again.',
+        );
+      } else {
+        throw ApiException(
+          statusCode: 0,
+          message: 'Cannot reach ZoGo API server at ${uri.host}:${uri.port}.\nTap the top-right server icon to set server IP.',
+        );
+      }
     } on TimeoutException catch (_) {
-      ConnectivityService.instance.notifyOffline();
-      throw const ApiException(
-        statusCode: 408,
-        message: 'Connection timed out. Please check your internet connection.',
-      );
+      if (!isRetry) {
+        final newUrl = await ApiConstants.probeAndAutoSwitch();
+        if (newUrl != null && newUrl != uri.origin) {
+          return post(endpoint, body: body, isRetry: true);
+        }
+      }
+
+      final hasInternet = await ConnectivityService.instance.checkConnection();
+      if (!hasInternet) {
+        ConnectivityService.instance.notifyOffline();
+        throw const ApiException(
+          statusCode: 408,
+          message: 'Connection timed out. Please check your internet connection.',
+        );
+      } else {
+        throw ApiException(
+          statusCode: 408,
+          message: 'Server connection timed out (${uri.host}:${uri.port}).\nTap the top-right server icon to set server IP.',
+        );
+      }
     } on http.ClientException catch (e) {
+      if (!isRetry) {
+        final newUrl = await ApiConstants.probeAndAutoSwitch();
+        if (newUrl != null && newUrl != uri.origin) {
+          return post(endpoint, body: body, isRetry: true);
+        }
+      }
+
       ConnectivityService.instance.notifyOffline();
       throw ApiException(
         statusCode: 0,

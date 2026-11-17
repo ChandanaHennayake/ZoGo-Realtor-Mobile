@@ -31,7 +31,17 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
 
   static const List<Map<String, String>> presets = [
     {
-      'label': 'Physical Device / Wi-Fi',
+      'label': 'Active Wi-Fi / Hotspot',
+      'url': 'http://172.20.10.5:5000',
+      'desc': 'Current development host on Wi-Fi network',
+    },
+    {
+      'label': 'USB Reverse / Localhost',
+      'url': 'http://127.0.0.1:5000',
+      'desc': 'Direct USB tether with adb reverse',
+    },
+    {
+      'label': 'Physical Device / Home LAN',
       'url': 'http://192.168.0.200:5000',
       'desc': 'For physical phones on local LAN',
     },
@@ -39,11 +49,6 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       'label': 'Android Emulator',
       'url': 'http://10.0.2.2:5000',
       'desc': 'Standard loopback for Android Virtual Device',
-    },
-    {
-      'label': 'Localhost / Desktop',
-      'url': 'http://127.0.0.1:5000',
-      'desc': 'For Windows desktop or iOS simulator',
     },
   ];
 

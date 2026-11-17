@@ -67,9 +67,17 @@ class ConnectivityService {
     return connected;
   }
 
-  /// Manually mark offline when an API call fails with network/socket error.
+  /// Manually notify offline when an API call fails with network/socket error.
+  /// Only flags the system as offline if true internet reachability check fails.
   void notifyOffline() {
-    _updateStatus(false);
+    // Check in background so offline banner is not falsely displayed when only backend is unreachable
+    checkConnection().then((hasInternet) {
+      if (!hasInternet) {
+        _updateStatus(false);
+      }
+    }).catchError((_) {
+      _updateStatus(false);
+    });
   }
 
   /// Manually mark online when an API call succeeds.
