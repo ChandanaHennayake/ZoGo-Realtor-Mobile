@@ -35,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
         if (!mounted) return;
         final isAgent = roles.any((r) => r.trim().toUpperCase() == 'AGT');
 
-        Navigator.of(context).pushReplacement(
+        Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (_) => isAgent
                 ? AgentHomeScreen(roles: roles)
@@ -44,6 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     onActivateSeller: _activateSeller,
                   ),
           ),
+          (route) => false,
         );
         return;
       }
@@ -52,10 +53,11 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (_) => const GetStartedScreen(),
       ),
+      (route) => false,
     );
   }
 

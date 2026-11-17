@@ -177,7 +177,7 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
     return;
   }
 
-    final result = await Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => const PropertyBasicScreen(),
@@ -188,9 +188,7 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
       return;
     }
 
-    if (result == true) {
-      _loadProperties();
-    }
+    _loadProperties();
   }
 
   /// Reads a value from a property map, ignoring key casing.
