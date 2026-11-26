@@ -32,7 +32,7 @@ class ApiClient {
           'Accept': 'application/json',
         },
         body: body == null ? null : jsonEncode(body),
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 30));
 
       final dynamic responseBody = response.body.isNotEmpty
           ? jsonDecode(response.body)

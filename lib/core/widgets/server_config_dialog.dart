@@ -18,9 +18,11 @@ class ServerConfigDialog extends StatefulWidget {
 }
 
 class _ServerConfigDialogState extends State<ServerConfigDialog> {
-  static const Color slateBg = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF161B26);
+  static const Color slateBg = Color(0xFFF8FAFC);
+  static const Color cardDark = Color(0xFFFFFFFF);
   static const Color primaryCyan = Color(0xFF00C6D4);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   late TextEditingController _urlController;
   final _formKey = GlobalKey<FormState>();
@@ -31,9 +33,9 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
 
   static const List<Map<String, String>> presets = [
     {
-      'label': 'Active Wi-Fi / Hotspot',
-      'url': 'http://10.88.120.76:5000',
-      'desc': 'Current development host on HONOR X6c Wi-Fi',
+      'label': 'Render Cloud (Production)',
+      'url': 'https://zogo-realtor.onrender.com',
+      'desc': 'Live Render API connected to Supabase',
     },
     {
       'label': 'USB Reverse / Localhost',
@@ -41,9 +43,9 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       'desc': 'Direct USB tether with adb reverse',
     },
     {
-      'label': 'Previous Wi-Fi IP',
-      'url': 'http://172.20.10.5:5000',
-      'desc': 'Alternate local Wi-Fi host IP',
+      'label': 'Active Wi-Fi / Hotspot',
+      'url': 'http://10.88.120.76:5000',
+      'desc': 'Local Wi-Fi development host',
     },
     {
       'label': 'Physical Device / Home LAN',
@@ -87,21 +89,22 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
 
     final stopwatch = Stopwatch()..start();
     try {
+      final cleanUrl = url.replaceFirst(RegExp(r'/+$'), '');
       final dio = Dio(
         BaseOptions(
-          baseUrl: url,
-          connectTimeout: const Duration(seconds: 4),
-          receiveTimeout: const Duration(seconds: 4),
+          baseUrl: cleanUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
           validateStatus: (_) => true,
         ),
       );
 
-      final response = await dio.get('/api/Auth/login');
+      final response = await dio.get('/api/v1/health');
       stopwatch.stop();
 
       setState(() {
         _isTesting = false;
-        _testSuccess = true;
+        _testSuccess = response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300;
         _testResult = 'Connected successfully (${stopwatch.elapsedMilliseconds}ms) [HTTP ${response.statusCode}]';
       });
     } catch (e) {
@@ -109,7 +112,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       setState(() {
         _isTesting = false;
         _testSuccess = false;
-        _testResult = 'Connection failed: Host unreachable (${stopwatch.elapsedMilliseconds}ms). Check server & IP.';
+        _testResult = 'Connection failed: Host unreachable (${stopwatch.elapsedMilliseconds}ms). Check server & URL.';
       });
     }
   }
@@ -141,7 +144,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
           SizedBox(width: 10),
           Text(
             'API Server Switcher',
-            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+            style: TextStyle(color: textDark, fontSize: 17, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -155,7 +158,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
             children: [
               const Text(
                 'Switch the backend server endpoint for testing across physical devices, emulators, or local environments without recompilation:',
-                style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.4),
+                style: TextStyle(color: textMuted, fontSize: 12, height: 1.4),
               ),
               const SizedBox(height: 16),
 
@@ -170,10 +173,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
-                    color: isCurrent ? primaryCyan.withValues(alpha: 0.12) : slateBg,
+                    color: isCurrent ? primaryCyan.withValues(alpha: 0.1) : slateBg,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isCurrent ? primaryCyan.withValues(alpha: 0.5) : Colors.white10,
+                      color: isCurrent ? primaryCyan.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
                     ),
                   ),
                   child: ListTile(
@@ -182,14 +185,14 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
                     title: Text(
                       p['label']!,
                       style: TextStyle(
-                        color: isCurrent ? primaryCyan : Colors.white,
+                        color: isCurrent ? primaryCyan : textDark,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
                     ),
                     subtitle: Text(
                       '${p['url']} • ${p['desc']}',
-                      style: const TextStyle(color: Colors.white38, fontSize: 10),
+                      style: const TextStyle(color: textMuted, fontSize: 10),
                     ),
                     trailing: isCurrent
                         ? const Icon(Icons.check_circle_rounded, color: primaryCyan, size: 16)
@@ -214,15 +217,15 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
               const SizedBox(height: 8),
               TextFormField(
                 controller: _urlController,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                style: const TextStyle(color: textDark, fontSize: 13, fontFamily: 'monospace'),
                 decoration: InputDecoration(
-                  hintText: 'http://192.168.0.200:5000',
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                  hintText: 'https://zogo-realtor.onrender.com',
+                  hintStyle: const TextStyle(color: textMuted, fontSize: 13),
                   filled: true,
                   fillColor: slateBg,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: primaryCyan)),
                   suffixIcon: IconButton(
                     tooltip: 'Test Connection',
@@ -282,13 +285,14 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+          child: const Text('Cancel', style: TextStyle(color: textMuted)),
         ),
         ElevatedButton(
           onPressed: _handleSave,
           style: ElevatedButton.styleFrom(
             backgroundColor: primaryCyan,
-            foregroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           ),

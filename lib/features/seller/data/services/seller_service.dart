@@ -53,7 +53,10 @@ class SellerService {
   // SELLER ACTIVATION
   // ============================================================
 
-  Future<bool> activateSeller() async {
+  Future<bool> activateSeller({
+    bool acceptSellerAgreement = true,
+    String? agreementId,
+  }) async {
     debugPrint('========== SELLER ACTIVATION START ==========');
 
     try {
@@ -74,10 +77,15 @@ class SellerService {
 
       final response = await _dio.post(
         url,
+        data: {
+          'acceptSellerAgreement': acceptSellerAgreement,
+          if (agreementId != null && agreementId.isNotEmpty) 'agreementId': agreementId,
+        },
         options: Options(
           headers: {
             'Authorization': 'Bearer $accessToken',
             'Accept': 'application/json',
+            'Content-Type': 'application/json',
           },
         ),
       );

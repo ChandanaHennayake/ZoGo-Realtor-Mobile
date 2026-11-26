@@ -64,10 +64,12 @@ class VisitRequestContactSheet extends StatefulWidget {
 }
 
 class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
-  static const Color slateDark = Color(0xFF0A0D14);
-  static const Color slateCard = Color(0xFF161B26);
+  static const Color slateDark = Color(0xFFFFFFFF);
+  static const Color slateCard = Color(0xFFF8FAFC);
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color accentPurple = Color(0xFF6366F1);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   String? _agentName;
   String? _agentPhoneNumber;
@@ -218,7 +220,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
         color: slateDark,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
-          top: BorderSide(color: Color(0xFF1E293B), width: 1.5),
+          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
       ),
       padding: EdgeInsets.only(
@@ -240,7 +242,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: const Color(0xFFCBD5E1),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -253,7 +255,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: primaryCyan.withValues(alpha: 0.15),
+                  color: primaryCyan.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: primaryCyan.withValues(alpha: 0.3)),
                 ),
@@ -269,7 +271,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: textDark,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -278,7 +280,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                       'Tell your realtor "I can meet you". The agent will set the confirmed date & time.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF94A3B8),
+                        color: textMuted,
                       ),
                     ),
                   ],
@@ -304,10 +306,10 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
             decoration: BoxDecoration(
               color: slateCard,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -319,7 +321,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                   children: [
                     CircleAvatar(
                       radius: 26,
-                      backgroundColor: primaryCyan.withValues(alpha: 0.15),
+                      backgroundColor: primaryCyan.withValues(alpha: 0.14),
                       child: const Icon(
                         Icons.person_rounded,
                         color: primaryCyan,
@@ -335,7 +337,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF10B981),
                           shape: BoxShape.circle,
-                          border: Border.all(color: slateCard, width: 2),
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
                       ),
                     ),
@@ -354,7 +356,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: textDark,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -363,16 +365,16 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: accentPurple.withValues(alpha: 0.2),
+                              color: accentPurple.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: accentPurple.withValues(alpha: 0.4)),
+                              border: Border.all(color: accentPurple.withValues(alpha: 0.3)),
                             ),
                             child: const Text(
                               'VERIFIED AGENT',
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFFA5B4FC),
+                                color: accentPurple,
                                 letterSpacing: 0.4,
                               ),
                             ),
@@ -389,7 +391,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFE2E8F0),
+                              color: Color(0xFF334155),
                               fontFamily: 'monospace',
                             ),
                           ),
@@ -399,7 +401,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                         const SizedBox(height: 2),
                         Text(
                           'District: ${widget.districtName}',
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                          style: const TextStyle(fontSize: 11, color: textMuted),
                         ),
                       ],
                     ],
@@ -416,7 +418,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF94A3B8),
+              color: textMuted,
               letterSpacing: 0.5,
             ),
           ),
@@ -454,7 +456,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.25),
+                        color: Colors.white.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -473,7 +475,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: Colors.black,
+                              color: Colors.white,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -482,7 +484,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Colors.black.withValues(alpha: 0.8),
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
                           ),
                         ],
@@ -490,7 +492,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                     ),
                     const Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: Colors.black,
+                      color: Colors.white,
                       size: 16,
                     ),
                   ],
@@ -510,12 +512,12 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: slateCard,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: accentPurple.withValues(alpha: 0.5)),
+                  border: Border.all(color: accentPurple.withValues(alpha: 0.4)),
                   boxShadow: [
                     BoxShadow(
-                      color: accentPurple.withValues(alpha: 0.1),
+                      color: accentPurple.withValues(alpha: 0.08),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -526,12 +528,12 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: accentPurple.withValues(alpha: 0.2),
+                        color: accentPurple.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.chat_bubble_rounded,
-                        color: Color(0xFFA5B4FC),
+                        color: accentPurple,
                         size: 24,
                       ),
                     ),
@@ -545,7 +547,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: textDark,
                             ),
                           ),
                           SizedBox(height: 2),
@@ -553,7 +555,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                             'Instant in-app messaging to discuss visit times',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF94A3B8),
+                              color: textMuted,
                             ),
                           ),
                         ],
@@ -561,7 +563,7 @@ class _VisitRequestContactSheetState extends State<VisitRequestContactSheet> {
                     ),
                     const Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: textMuted,
                       size: 16,
                     ),
                   ],

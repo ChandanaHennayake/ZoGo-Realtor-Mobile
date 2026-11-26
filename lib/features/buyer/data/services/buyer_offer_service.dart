@@ -131,6 +131,41 @@ class BuyerOfferService {
   }
 
   // ============================================================
+  // GET SELLER OFFERS (GET /api/v1/offers/seller/my)
+  // ============================================================
+
+  Future<List<PropertyOfferModel>> getSellerOffers() async {
+    try {
+      final headers = await _authHeaders();
+      final response = await _dio.get(
+        ApiConstants.sellerOffers,
+        options: Options(headers: headers),
+      );
+
+      if (response.statusCode == 200) {
+        final resData = response.data;
+        final list = resData is Map && resData.containsKey('data') && resData['data'] is List
+            ? resData['data'] as List
+            : (resData is List ? resData : []);
+
+        return list
+            .map((item) => PropertyOfferModel.fromJson(Map<String, dynamic>.from(item as Map)))
+            .toList();
+      }
+
+      final errorMsg = _parseErrorMessage(
+        response.data,
+        response.statusCode,
+        'Failed to load seller offers (HTTP ${response.statusCode})',
+      );
+      throw Exception(errorMsg);
+    } on DioException catch (dioErr) {
+      debugPrint('DioException loading seller offers: $dioErr');
+      throw Exception('Network error while fetching seller offers.');
+    }
+  }
+
+  // ============================================================
   // WITHDRAW OFFER (PUT /api/v1/offers/{offerId}/withdraw)
   // ============================================================
 

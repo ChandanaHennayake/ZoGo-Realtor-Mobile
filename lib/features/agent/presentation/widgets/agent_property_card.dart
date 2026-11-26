@@ -16,6 +16,7 @@ class AgentPropertyCard extends StatelessWidget {
   final VoidCallback? onRejectVisit;
   final VoidCallback? onVerifyDocuments;
   final VoidCallback? onRejectDocuments;
+  final VoidCallback? onMarkFinalOffer;
 
   const AgentPropertyCard({
     super.key,
@@ -31,6 +32,7 @@ class AgentPropertyCard extends StatelessWidget {
     this.onRejectVisit,
     this.onVerifyDocuments,
     this.onRejectDocuments,
+    this.onMarkFinalOffer,
   });
 
   static const Color primaryCyan = Color(0xFF00C6D4);
@@ -758,6 +760,27 @@ class AgentPropertyCard extends StatelessWidget {
                     ],
                   ],
                 ),
+                if (onMarkFinalOffer != null) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: onMarkFinalOffer,
+                      icon: const Icon(Icons.local_offer_rounded, size: 15),
+                      label: const Text(
+                        'Docs Completed • Mark Final Offer',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6366F1),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 0,
+                      ),
+                    ),
+                  ),
+                ],
               ],
 
               // Inquiry Closure Row (Mark Sold / Reject Inquiry)

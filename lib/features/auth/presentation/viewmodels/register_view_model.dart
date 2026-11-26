@@ -24,6 +24,8 @@ class RegisterViewModel extends ChangeNotifier {
     required String email,
     String? phoneNumber,
     required String password,
+    required bool acceptBuyerAgreement,
+    String? agreementId,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -38,6 +40,8 @@ class RegisterViewModel extends ChangeNotifier {
           email: email,
           phoneNumber: phoneNumber,
           password: password,
+          acceptBuyerAgreement: acceptBuyerAgreement,
+          agreementId: agreementId,
         ),
       );
 

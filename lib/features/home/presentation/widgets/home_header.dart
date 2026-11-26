@@ -10,6 +10,8 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback? onClearSearch;
   final List<String>? roles;
   final VoidCallback? onProfileTap;
+  final int unreadNotificationsCount;
+  final Future<void> Function()? onNotificationsTap;
 
   const HomeHeader({
     super.key,
@@ -19,6 +21,8 @@ class HomeHeader extends StatelessWidget {
     this.onClearSearch,
     this.roles,
     this.onProfileTap,
+    this.unreadNotificationsCount = 0,
+    this.onNotificationsTap,
   });
 
   static const Color primaryCyan = Color(0xFF00C6D4);
@@ -103,7 +107,13 @@ class HomeHeader extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   IconButton(
-                    onPressed: () => NotificationsSheet.show(context),
+                    onPressed: () {
+                      if (onNotificationsTap != null) {
+                        onNotificationsTap!();
+                      } else {
+                        NotificationsSheet.show(context);
+                      }
+                    },
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     icon: const Icon(
@@ -112,22 +122,30 @@ class HomeHeader extends StatelessWidget {
                       size: 27,
                     ),
                   ),
-                  Positioned(
-                    right: 2,
-                    top: 1,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        color: accentPink,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: primaryCyan,
-                          width: 1.5,
+                  if (unreadNotificationsCount > 0)
+                    Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: accentPink,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: primaryCyan,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          unreadNotificationsCount > 99 ? '99+' : '$unreadNotificationsCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ],

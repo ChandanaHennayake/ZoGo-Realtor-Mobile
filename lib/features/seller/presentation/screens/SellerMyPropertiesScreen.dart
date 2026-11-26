@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zogo_realtor/core/constants/api_constants.dart';
 import 'package:zogo_realtor/core/storage/secure_storage_service.dart';
 import 'package:zogo_realtor/features/seller/data/services/seller_service.dart';
@@ -51,7 +52,6 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
   int _selectedStatusFilter = 0; // 0: All, or specific status ID from PropertyStatuses
   int? _selectedPropertyTypeId; // null: All, 1: House, 2: Apartment, 3: Land, 4: Commercial, 5: Villa
   String _sortBy = 'newest'; // 'newest', 'price_asc', 'price_desc', 'name_asc'
-  List<Map<String, dynamic>> _propertyStatuses = SellerService.defaultPropertyStatuses;
 
   bool _isLoading = true;
   String? _error;
@@ -97,22 +97,16 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
         throw Exception('Authentication token not found.');
       }
 
-      // Fetch properties & property statuses in parallel
-      final results = await Future.wait([
-        _dio.get(
-          '/api/v1/properties/my',
-          options: Options(
-            headers: {
-              'Authorization': 'Bearer $accessToken',
-              'Accept': 'application/json',
-            },
-          ),
+      // Fetch seller properties
+      final response = await _dio.get(
+        '/api/v1/properties/my',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Accept': 'application/json',
+          },
         ),
-        _sellerService.getPropertyStatuses().catchError((_) => SellerService.defaultPropertyStatuses),
-      ]);
-
-      final response = results[0] as Response;
-      final statuses = results[1] as List<Map<String, dynamic>>;
+      );
 
       if (response.statusCode == 403) {
         throw Exception(
@@ -150,7 +144,6 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
 
       setState(() {
         _properties = parsed;
-        _propertyStatuses = statuses.isNotEmpty ? statuses : SellerService.defaultPropertyStatuses;
         _isLoading = false;
       });
     } catch (e) {
@@ -223,7 +216,53 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
     return rawStatus == 9 || rawName.contains('changes');
   }
 
+  static const int _filterAll = 0;
+  static const int _filterPending = -1;
+  static const int _filterDocumentRequested = -2;
+
+  List<Map<String, dynamic>> _getDocumentRequests(Map<String, dynamic> property) {
+    final raw = property['documentRequests'] ?? property['DocumentRequests'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((m) => m.map((k, v) => MapEntry(k.toString(), v)))
+        .toList();
+  }
+
+  List<Map<String, dynamic>> _getFinalOffers(Map<String, dynamic> property) {
+    final raw = property['finalOffers'] ?? property['FinalOffers'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((m) => m.map((k, v) => MapEntry(k.toString(), v)))
+        .toList();
+  }
+
+  String _formatLkr(dynamic amount) {
+    final val = (amount is num) ? amount.toDouble() : double.tryParse(amount?.toString() ?? '') ?? 0;
+    final whole = val.toStringAsFixed(0);
+    return whole.replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+  }
+
+  Future<void> _callBuyerPhone(String phone) async {
+    final cleaned = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (cleaned.isEmpty) return;
+    final uri = Uri.parse('tel:$cleaned');
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
   int _getStatusCount(int statusId) {
+    if (statusId == _filterPending) {
+      return _properties.where((p) {
+        final s = (p['status'] as num?)?.toInt() ?? 1;
+        return s == 1 || s == 3 || s == 4;
+      }).length;
+    }
+    if (statusId == _filterDocumentRequested) {
+      return _properties.where((p) => _getDocumentRequests(p).isNotEmpty).length;
+    }
     return _properties.where((p) {
       final s = (p['status'] as num?)?.toInt() ?? 1;
       return s == statusId;
@@ -231,19 +270,18 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
   }
 
   String _getPropertyStatusName(Map<String, dynamic> property) {
+    final rawStatus = (property['status'] as num?)?.toInt() ?? 1;
+    if (rawStatus == 1 || rawStatus == 3 || rawStatus == 4) {
+      return 'Pending';
+    }
+    if (rawStatus == 2) return 'Published';
+    if (rawStatus == 5) return 'Sold';
+    if (rawStatus == 9) return 'Request Changes';
     final rawName = property['statusName']?.toString();
     if (rawName != null && rawName.trim().isNotEmpty) {
       return rawName.trim();
     }
-    final rawStatus = (property['status'] as num?)?.toInt() ?? 1;
-    final match = _propertyStatuses.firstWhere(
-      (s) => (s['id'] as num?)?.toInt() == rawStatus,
-      orElse: () => <String, dynamic>{},
-    );
-    if (match.isNotEmpty && match['name'] != null) {
-      return match['name'].toString();
-    }
-    return rawStatus == 1 ? 'Draft' : 'Status #$rawStatus';
+    return 'Status #$rawStatus';
   }
 
   ({Color bg, Color border, Color text, IconData icon}) _getStatusVisuals(int statusId, String statusName) {
@@ -323,8 +361,13 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
 
   List<Map<String, dynamic>> get _filteredProperties {
     return _properties.where((item) {
-      // 1. Dynamic Status filter
-      if (_selectedStatusFilter != 0) {
+      // 1. Workflow Status filter
+      if (_selectedStatusFilter == _filterPending) {
+        final itemStatus = (item['status'] as num?)?.toInt() ?? 1;
+        if (itemStatus != 1 && itemStatus != 3 && itemStatus != 4) return false;
+      } else if (_selectedStatusFilter == _filterDocumentRequested) {
+        if (_getDocumentRequests(item).isEmpty) return false;
+      } else if (_selectedStatusFilter != _filterAll) {
         final itemStatus = (item['status'] as num?)?.toInt() ?? 1;
         if (itemStatus != _selectedStatusFilter) return false;
       }
@@ -1102,22 +1145,28 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
 
           const SizedBox(height: 12),
 
-          // Dynamic Status Filter Tabs from PropertyStatuses
+          // Streamlined Seller Status Filter Tabs
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildStatusTab(0, 'All', _properties.length),
+                _buildStatusTab(_filterAll, 'All', _properties.length),
                 const SizedBox(width: 8),
-                ..._propertyStatuses.map((st) {
-                  final sId = (st['id'] as num?)?.toInt() ?? 0;
-                  final sName = st['name']?.toString() ?? 'Status';
-                  final count = _getStatusCount(sId);
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _buildStatusTab(sId, sName, count),
-                  );
-                }),
+                _buildStatusTab(_filterPending, 'Pending', _getStatusCount(_filterPending)),
+                const SizedBox(width: 8),
+                _buildStatusTab(2, 'Published', _getStatusCount(2)),
+                const SizedBox(width: 8),
+                _buildStatusTab(9, 'Request Changes', _getStatusCount(9)),
+                const SizedBox(width: 8),
+                _buildStatusTab(
+                  _filterDocumentRequested,
+                  'Document Requested',
+                  _getStatusCount(_filterDocumentRequested),
+                ),
+                if (_getStatusCount(5) > 0) ...[
+                  const SizedBox(width: 8),
+                  _buildStatusTab(5, 'Sold', _getStatusCount(5)),
+                ],
               ],
             ),
           ),
@@ -1321,6 +1370,8 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
     final rejectionReason = property['rejectionReason']?.toString();
     final isChangesRequested = _isChangesRequested(property);
     final isRejected = statusId == 10 || statusName.toLowerCase().contains('reject');
+    final docRequests = _getDocumentRequests(property);
+    final finalOffers = _getFinalOffers(property);
 
     const propertyTypes = {
       1: 'House',
@@ -1397,6 +1448,60 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
                     ),
 
                     const SizedBox(width: 6),
+
+                    if (docRequests.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFF59E0B)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.description_rounded, size: 11, color: Color(0xFFB45309)),
+                            SizedBox(width: 3),
+                            Text(
+                              'Document Requested',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFFB45309),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+
+                    if (finalOffers.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFF10B981)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.local_offer_rounded, size: 11, color: Color(0xFF047857)),
+                            const SizedBox(width: 3),
+                            Text(
+                              'Final Offer (${finalOffers.length})',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF047857),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
 
                     // Property Type Tag
                     Flexible(
@@ -1522,6 +1627,284 @@ class _SellerMyPropertiesScreenState extends State<SellerMyPropertiesScreen> {
                     ),
                   ],
                 ),
+
+                if (docRequests.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFBEB),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.7)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.description_rounded, size: 16, color: Color(0xFFB45309)),
+                            const SizedBox(width: 6),
+                            const Expanded(
+                              child: Text(
+                                'Document Requested — Buyer & Property Details',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF92400E),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Property: $title${refNo.isNotEmpty ? ' (#$refNo)' : ''} • $location${rawPrice.isNotEmpty ? ' • LKR $rawPrice' : ''}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF78350F),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...docRequests.map((req) {
+                          final buyerName = (req['buyerName'] ?? 'Interested Buyer').toString();
+                          final buyerPhone = (req['buyerPhone'] ?? '').toString();
+                          final buyerEmail = (req['buyerEmail'] ?? '').toString();
+                          final notes = (req['notes'] ?? '').toString();
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFFDE68A)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 13,
+                                      backgroundColor: primaryCyan.withValues(alpha: 0.14),
+                                      child: Text(
+                                        buyerName.isNotEmpty ? buyerName[0].toUpperCase() : 'B',
+                                        style: const TextStyle(
+                                          color: primaryCyan,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        buyerName,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF1F2937),
+                                        ),
+                                      ),
+                                    ),
+                                    if (buyerPhone.isNotEmpty)
+                                      InkWell(
+                                        onTap: () => _callBuyerPhone(buyerPhone),
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.phone_rounded, size: 12, color: Color(0xFF047857)),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                buyerPhone,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Color(0xFF047857),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                if (buyerEmail.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Email: $buyerEmail',
+                                    style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                  ),
+                                ],
+                                if (notes.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    notes,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF92400E),
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 6),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PropertyDocumentsScreen(
+                                    propertyId: propertyId,
+                                  ),
+                                ),
+                              ).then((_) => _loadProperties());
+                            },
+                            icon: const Icon(Icons.upload_file_rounded, size: 15, color: Color(0xFFB45309)),
+                            label: const Text(
+                              'Manage / Upload Property Documents',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFB45309),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Color(0xFFF59E0B)),
+                              backgroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                if (finalOffers.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.local_offer_rounded, size: 16, color: Color(0xFF047857)),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Final Offers Received (${finalOffers.length})',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF065F46),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ...finalOffers.map((offer) {
+                          final buyerName = (offer['buyerName'] ?? 'Interested Buyer').toString();
+                          final buyerPhone = (offer['buyerPhone'] ?? '').toString();
+                          final statusLabel = (offer['statusName'] ?? 'Submitted').toString();
+                          final offerAmount = offer['offerAmount'];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFA7F3D0)),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'LKR ${_formatLkr(offerAmount)}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w900,
+                                          color: Color(0xFF065F46),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '$buyerName${buyerPhone.isNotEmpty ? ' • $buyerPhone' : ''}',
+                                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF374151)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    statusLabel,
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF047857),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _openPropertyDetails(property),
+                            icon: const Icon(Icons.visibility_rounded, size: 15, color: Color(0xFF047857)),
+                            label: const Text(
+                              'Review Final Offers & Select Buyer',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF047857),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Color(0xFF10B981)),
+                              backgroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
 
                 if (isChangesRequested && adminNotes != null && adminNotes.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),

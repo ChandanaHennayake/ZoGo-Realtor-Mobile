@@ -12,6 +12,7 @@ import '../widgets/agent_property_card.dart';
 import '../widgets/agent_stat_card.dart';
 import '../widgets/agent_territory_tab.dart';
 import '../widgets/agent_visits_calendar_tab.dart';
+import '../widgets/agent_deal_dialogs.dart';
 import 'agent_interested_leads_screen.dart';
 import '../../../chat/presentation/screens/chat_inbox_screen.dart';
 import '../../../home/presentation/widgets/user_profile_sheet.dart';
@@ -289,9 +290,51 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
     if (mounted) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => BuyerPropertyDetailsScreen(propertyId: item.propertyId)),
+        MaterialPageRoute(
+          builder: (_) => BuyerPropertyDetailsScreen(
+            propertyId: item.propertyId,
+            isAgentView: true,
+            buyerUserId: item.buyerUserId,
+            buyerName: item.buyerName,
+            buyerPhoneNumber: item.buyerPhone,
+            sellerName: item.sellerName,
+            sellerPhoneNumber: item.sellerPhone,
+          ),
+        ),
       ).then((_) => _refreshAll());
     }
+  }
+
+  Future<void> _handleMarkFinalOffer(AgentPropertyItem item) async {
+    final result = await showMarkFinalOfferDialog(
+      context,
+      propertyTitle: item.title,
+      buyerName: item.buyerName,
+      initialPrice: item.price,
+      darkMode: false,
+    );
+    if (result == null) return;
+
+    final success = await _agentService.markFinalOffer(
+      item.propertyId,
+      buyerId: item.buyerUserId,
+      offerAmount: result.offerAmount,
+      notes: result.notes,
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Final offer sent to seller\'s Offers tab!'
+              : 'Failed to submit final offer.',
+        ),
+        backgroundColor: success ? const Color(0xFF10B981) : Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    if (success) _refreshAll();
   }
 
   Future<void> _handleRejectDocuments(AgentPropertyItem item) async {
@@ -909,6 +952,7 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
                         item: item,
                         onVerifyDocuments: () => _handleVerifyDocuments(item),
                         onRejectDocuments: () => _handleRejectDocuments(item),
+                        onMarkFinalOffer: () => _handleMarkFinalOffer(item),
                         onMarkSold: () => _handleMarkSold(item),
                         onRejectInquiry: () => _handleRejectInquiry(item),
                         onCallBuyer: () => _handleCallBuyer(item.buyerPhone),

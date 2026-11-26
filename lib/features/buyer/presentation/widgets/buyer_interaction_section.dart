@@ -15,6 +15,7 @@ class BuyerInteractionSection extends StatefulWidget {
   final String? agentName;
   final String? agentPhoneNumber;
   final String? agentUserId;
+  final bool isInterested;
   final BuyerPropertyInteractionService? interactionService;
   final BuyerVisitService? visitService;
   final BuyerOfferService? offerService;
@@ -29,6 +30,7 @@ class BuyerInteractionSection extends StatefulWidget {
     this.agentName,
     this.agentPhoneNumber,
     this.agentUserId,
+    this.isInterested = false,
     this.interactionService,
     this.visitService,
     this.offerService,
@@ -208,11 +210,25 @@ class BuyerInteractionSectionState extends State<BuyerInteractionSection> {
   @override
   Widget build(BuildContext context) {
     final status = _currentInteraction?.currentStatus ?? 0;
-    final statusName = _currentInteraction?.currentStatusName ?? 'Not Started';
+    final hasWorkflowStatus =
+        status == BuyerPropertyInteraction.statusVisitRequested ||
+        (status >= BuyerPropertyInteraction.statusInterested &&
+            status != BuyerPropertyInteraction.statusNotInterested);
+
+    // Show the Property Workflow section only when the user marked Interested
+    // or when the property has an active workflow status (e.g. Visit Requested+).
+    if (!widget.isInterested && (_isLoading || !hasWorkflowStatus)) {
+      return const SizedBox.shrink();
+    }
+
+    final statusName = _currentInteraction?.currentStatusName ??
+        (widget.isInterested ? 'Interested' : 'Not Started');
     final stageColor = _currentInteraction?.color ?? primaryCyan;
     final stageIcon = _currentInteraction?.icon ?? Icons.timeline_rounded;
 
-    return Container(
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -558,6 +574,7 @@ class BuyerInteractionSectionState extends State<BuyerInteractionSection> {
           ],
         ],
       ),
+    ),
     );
   }
 

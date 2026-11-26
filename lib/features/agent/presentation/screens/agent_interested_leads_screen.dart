@@ -5,6 +5,7 @@ import '../../data/services/agent_service.dart';
 import '../../models/agent_property_model.dart';
 import '../../../buyer/presentation/screens/buyer_property_details_screen.dart';
 import '../../../chat/presentation/screens/chat_screen.dart';
+import '../widgets/agent_deal_dialogs.dart';
 
 class AgentInterestedLeadsScreen extends StatefulWidget {
   final AgentService? agentService;
@@ -21,8 +22,10 @@ class AgentInterestedLeadsScreen extends StatefulWidget {
 class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen> {
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color purpleAccent = Color(0xFF6366F1);
-  static const Color darkSlate = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF131823);
+  static const Color darkSlate = Color(0xFFF7F9FA);
+  static const Color cardDark = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   late final AgentService _agentService;
   final TextEditingController _searchController = TextEditingController();
@@ -168,7 +171,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
           children: [
             Icon(Icons.close_rounded, color: Colors.redAccent),
             SizedBox(width: 8),
-            Text('Dismiss Inquiry', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            Text('Dismiss Inquiry', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Column(
@@ -177,22 +180,22 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
           children: [
             Text(
               'Reject buyer inquiry from ${item.buyerName} for "${item.title}"?',
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: const TextStyle(color: textMuted, fontSize: 13),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: reasonController,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: textPrimary),
               decoration: InputDecoration(
                 labelText: 'Reason for Dismissal *',
-                labelStyle: const TextStyle(color: Colors.white60),
+                labelStyle: const TextStyle(color: textMuted),
                 hintText: 'e.g. Budget mismatch, buyer unresponsive',
-                hintStyle: const TextStyle(color: Colors.white30),
+                hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.white24),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -206,7 +209,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+            child: const Text('Cancel', style: TextStyle(color: textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -265,7 +268,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
       SnackBar(
         content: Text('$label copied to clipboard'),
         duration: const Duration(seconds: 2),
-        backgroundColor: cardDark,
+        backgroundColor: textPrimary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -285,14 +288,13 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             backgroundColor: cardDark,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Colors.white12),
             ),
             title: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: purpleAccent.withValues(alpha: 0.15),
+                    color: purpleAccent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.calendar_month_rounded, color: purpleAccent, size: 22),
@@ -301,7 +303,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                 const Expanded(
                   child: Text(
                     'Mark Visit Requested',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -313,10 +315,10 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                 children: [
                   Text(
                     'Set a visit request for buyer ${lead.buyerName} for "${lead.title}". This will immediately update the buyer\'s portal and territory status.',
-                    style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                    style: const TextStyle(color: textMuted, fontSize: 13, height: 1.4),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Select Visit Date *', style: TextStyle(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Select Visit Date *', style: TextStyle(color: textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   InkWell(
                     onTap: () async {
@@ -327,14 +329,13 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                         lastDate: DateTime.now().add(const Duration(days: 90)),
                         builder: (ctx, child) {
                           return Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
+                            data: ThemeData.light().copyWith(
+                              colorScheme: const ColorScheme.light(
                                 primary: purpleAccent,
                                 onPrimary: Colors.white,
-                                surface: cardDark,
-                                onSurface: Colors.white,
+                                surface: Colors.white,
+                                onSurface: textPrimary,
                               ),
-                              dialogBackgroundColor: cardDark,
                             ),
                             child: child!,
                           );
@@ -350,7 +351,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: const Color(0xFFF8FAFC),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: purpleAccent.withValues(alpha: 0.4)),
                       ),
@@ -360,7 +361,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                           const SizedBox(width: 10),
                           Text(
                             '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}',
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                            style: const TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                           ),
                           const Spacer(),
                           const Text('Change Date', style: TextStyle(color: purpleAccent, fontSize: 11, fontWeight: FontWeight.w700)),
@@ -369,21 +370,21 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text('Preferred Time Slot *', style: TextStyle(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Preferred Time Slot *', style: TextStyle(color: textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: const Color(0xFFF8FAFC),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedSlot,
                         isExpanded: true,
-                        dropdownColor: cardDark,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        dropdownColor: Colors.white,
+                        style: const TextStyle(color: textPrimary, fontSize: 13),
                         items: const [
                           DropdownMenuItem(
                             value: 'Morning (09:00 AM - 12:00 PM)',
@@ -407,17 +408,18 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text('Advisor Notes', style: TextStyle(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Advisor Notes', style: TextStyle(color: textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: noteController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(color: textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: const Color(0xFFF8FAFC),
                       hintText: 'Add note for buyer or seller...',
-                      hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     ),
                     maxLines: 2,
@@ -428,7 +430,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+                child: const Text('Cancel', style: TextStyle(color: textMuted)),
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -486,17 +488,16 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
         backgroundColor: cardDark,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colors.white12),
         ),
-        title: const Text('Mark Property Visited', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+        title: const Text('Mark Property Visited', style: TextStyle(color: textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         content: Text(
           'Confirm that buyer ${lead.buyerName} has completed their site visit for "${lead.title}"?',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: const TextStyle(color: textMuted, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+            child: const Text('Cancel', style: TextStyle(color: textMuted)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -540,15 +541,89 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
     }
   }
 
+  Future<void> _handleMarkDocumentsRequested(AgentPropertyItem lead) async {
+    final notes = await showMarkDocumentsRequestedDialog(
+      context,
+      propertyTitle: lead.title,
+      buyerName: lead.buyerName,
+      darkMode: true,
+    );
+    if (notes == null) return;
+
+    final success = await _agentService.markDocumentsRequested(
+      lead.propertyId,
+      buyerId: lead.buyerUserId,
+      notes: notes,
+    );
+
+    if (!mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Document Requested stage activated! Seller & buyer notified.'),
+          backgroundColor: Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _loadLeads();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to mark Document Requested.'),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleMarkFinalOffer(AgentPropertyItem lead) async {
+    final result = await showMarkFinalOfferDialog(
+      context,
+      propertyTitle: lead.title,
+      buyerName: lead.buyerName,
+      initialPrice: lead.price,
+      darkMode: true,
+    );
+    if (result == null) return;
+
+    final success = await _agentService.markFinalOffer(
+      lead.propertyId,
+      buyerId: lead.buyerUserId,
+      offerAmount: result.offerAmount,
+      notes: result.notes,
+    );
+
+    if (!mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Final offer sent to the seller\'s Offers tab!'),
+          backgroundColor: Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _loadLeads();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to submit final offer.'),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: darkSlate,
       appBar: AppBar(
-        backgroundColor: darkSlate,
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -557,7 +632,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             const Text(
               'Buyer Inquiries & Leads',
               style: TextStyle(
-                color: Colors.white,
+                color: textPrimary,
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
                 letterSpacing: -0.3,
@@ -565,7 +640,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             ),
             Text(
               '${_filteredLeads.length} active inquiries in your territory',
-              style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: textMuted, fontSize: 11, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -581,29 +656,29 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
         children: [
           // Search & Filter Header
           Container(
-            color: darkSlate,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
             child: Column(
               children: [
                 // Search Input
                 Container(
                   height: 44,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: TextField(
                     controller: _searchController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(color: textPrimary, fontSize: 13),
                     onChanged: (val) => setState(() => _searchQuery = val),
                     decoration: InputDecoration(
                       hintText: 'Search buyer, phone, property or district...',
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                      hintStyle: const TextStyle(color: textMuted, fontSize: 13),
                       prefixIcon: const Icon(Icons.search_rounded, color: primaryCyan, size: 20),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, color: Colors.white60, size: 18),
+                              icon: const Icon(Icons.clear_rounded, color: textMuted, size: 18),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchQuery = '');
@@ -629,6 +704,10 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                       _buildFilterChip('Visit Requested', 2),
                       const SizedBox(width: 8),
                       _buildFilterChip('Visited', 3),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('Docs Requested', 4),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('Final Offer', 6),
                     ],
                   ),
                 ),
@@ -670,10 +749,10 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? primaryCyan : Colors.white.withValues(alpha: 0.08),
+          color: isSelected ? primaryCyan : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? primaryCyan : Colors.white12,
+            color: isSelected ? primaryCyan : const Color(0xFFE2E8F0),
             width: 1,
           ),
         ),
@@ -681,8 +760,8 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
           label,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? darkSlate : Colors.white70,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            color: isSelected ? Colors.white : textMuted,
           ),
         ),
       ),
@@ -694,10 +773,10 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
       decoration: BoxDecoration(
         color: cardDark,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -721,7 +800,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: textPrimary,
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                           letterSpacing: -0.2,
@@ -732,14 +811,14 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: purpleAccent.withValues(alpha: 0.2),
+                        color: purpleAccent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: purpleAccent.withValues(alpha: 0.4)),
+                        border: Border.all(color: purpleAccent.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         lead.districtName,
                         style: const TextStyle(
-                          color: Color(0xFFA5B4FC),
+                          color: purpleAccent,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -762,20 +841,20 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                       const SizedBox(width: 10),
                       Text(
                         '#${lead.referenceNo}',
-                        style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: textMuted, fontSize: 11, fontWeight: FontWeight.w600),
                       ),
                     ],
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         lead.interactionStatusLabel.toUpperCase(),
                         style: const TextStyle(
-                          color: Color(0xFF34D399),
+                          color: Color(0xFF047857),
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
                         ),
@@ -787,7 +866,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             ),
           ),
 
-          const Divider(color: Colors.white10, height: 1),
+          const Divider(color: Color(0xFFE2E8F0), height: 1),
 
           // Interested Buyer Box
           Padding(
@@ -795,9 +874,9 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: primaryCyan.withValues(alpha: 0.25)),
+                border: Border.all(color: primaryCyan.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,7 +885,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     children: [
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: primaryCyan.withValues(alpha: 0.2),
+                        backgroundColor: primaryCyan.withValues(alpha: 0.14),
                         child: Text(
                           lead.buyerName.isNotEmpty ? lead.buyerName[0].toUpperCase() : 'B',
                           style: const TextStyle(color: primaryCyan, fontWeight: FontWeight.bold, fontSize: 14),
@@ -822,14 +901,14 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                                 Expanded(
                                   child: Text(
                                     lead.buyerName,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                                    style: const TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: 14),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: primaryCyan.withValues(alpha: 0.15),
+                                    color: primaryCyan.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: const Text('BUYER', style: TextStyle(color: primaryCyan, fontSize: 9, fontWeight: FontWeight.w800)),
@@ -841,7 +920,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                               onTap: lead.buyerPhone != null ? () => _copyToClipboard(lead.buyerPhone!, 'Buyer Phone') : null,
                               child: Text(
                                 lead.buyerPhone ?? 'No phone provided',
-                                style: const TextStyle(color: Colors.white60, fontSize: 12, fontFamily: 'monospace'),
+                                style: const TextStyle(color: textMuted, fontSize: 12, fontFamily: 'monospace'),
                               ),
                             ),
                           ],
@@ -861,6 +940,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF10B981),
                             foregroundColor: Colors.white,
+                            elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
@@ -880,7 +960,8 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                           label: const Text('Chat Buyer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryCyan,
-                            foregroundColor: darkSlate,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
@@ -889,46 +970,106 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                     ],
                   ),
                   const SizedBox(height: 10),
-                  // Advisor Workflow Action: Mark Visit Requested or Mark Visited
-                  if (lead.interactionStatus != 3) ...[
-                    Row(
-                      children: [
-                        if (lead.interactionStatus != 2) ...[
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _handleMarkVisitRequested(lead),
-                              icon: const Icon(Icons.event_available_rounded, size: 16, color: purpleAccent),
-                              label: const Text(
-                                'Mark Visit Requested',
-                                style: TextStyle(color: purpleAccent, fontSize: 12, fontWeight: FontWeight.w700),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: purpleAccent.withValues(alpha: 0.6)),
-                                backgroundColor: purpleAccent.withValues(alpha: 0.08),
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              ),
-                            ),
-                          ),
-                        ] else ...[
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () => _handleMarkVisited(lead),
-                              icon: const Icon(Icons.check_circle_rounded, size: 16),
-                              label: const Text(
-                                'Mark Completed (Visited)',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF10B981),
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              ),
+                  // Advisor Workflow Actions across stages
+                  if (lead.interactionStatus == 1 || lead.interactionStatus == 5) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _handleMarkVisitRequested(lead),
+                        icon: const Icon(Icons.event_available_rounded, size: 16, color: purpleAccent),
+                        label: const Text(
+                          'Mark Visit Requested',
+                          style: TextStyle(color: purpleAccent, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: purpleAccent.withValues(alpha: 0.6)),
+                          backgroundColor: purpleAccent.withValues(alpha: 0.08),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ] else if (lead.interactionStatus == 2) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _handleMarkVisited(lead),
+                        icon: const Icon(Icons.check_circle_rounded, size: 16),
+                        label: const Text(
+                          'Mark Completed (Visited)',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF10B981),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ] else if (lead.interactionStatus == 3) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _handleMarkDocumentsRequested(lead),
+                        icon: const Icon(Icons.description_rounded, size: 16),
+                        label: const Text(
+                          'Mark Document Requested',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF59E0B),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ] else if (lead.interactionStatus == 4) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _handleMarkFinalOffer(lead),
+                        icon: const Icon(Icons.local_offer_rounded, size: 16),
+                        label: const Text(
+                          'Docs Completed • Mark Final Offer',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryCyan,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ] else if (lead.interactionStatus == 6) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: primaryCyan.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: primaryCyan.withValues(alpha: 0.4)),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.send_and_archive_rounded, color: primaryCyan, size: 16),
+                          SizedBox(width: 8),
+                          Text(
+                            'Final Offer Sent to Seller',
+                            style: TextStyle(
+                              color: Color(0xFF0891B2),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 ],
@@ -942,18 +1083,18 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: purpleAccent.withValues(alpha: 0.2),
+                    backgroundColor: purpleAccent.withValues(alpha: 0.14),
                     child: Text(
                       lead.sellerName.isNotEmpty ? lead.sellerName[0].toUpperCase() : 'S',
-                      style: const TextStyle(color: Color(0xFFA5B4FC), fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(color: purpleAccent, fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -963,19 +1104,19 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                       children: [
                         Text(
                           'Seller: ${lead.sellerName}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                          style: const TextStyle(color: textPrimary, fontWeight: FontWeight.w600, fontSize: 13),
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           lead.sellerPhone ?? 'No phone provided',
-                          style: const TextStyle(color: Colors.white54, fontSize: 11, fontFamily: 'monospace'),
+                          style: const TextStyle(color: textMuted, fontSize: 11, fontFamily: 'monospace'),
                         ),
                       ],
                     ),
                   ),
                   // Direct Call Seller
                   IconButton(
-                    icon: const Icon(Icons.phone_in_talk_rounded, color: Color(0xFFA5B4FC), size: 20),
+                    icon: const Icon(Icons.phone_in_talk_rounded, color: purpleAccent, size: 20),
                     tooltip: 'Call Seller',
                     onPressed: () => _makePhoneCall(lead.sellerPhone, lead.sellerName),
                   ),
@@ -1007,14 +1148,22 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => BuyerPropertyDetailsScreen(propertyId: lead.propertyId),
+                          builder: (_) => BuyerPropertyDetailsScreen(
+                            propertyId: lead.propertyId,
+                            isAgentView: true,
+                            buyerUserId: lead.buyerUserId,
+                            buyerName: lead.buyerName,
+                            buyerPhoneNumber: lead.buyerPhone,
+                            sellerName: lead.sellerName,
+                            sellerPhoneNumber: lead.sellerPhone,
+                          ),
                         ),
                       );
                     },
-                    icon: const Icon(Icons.remove_red_eye_outlined, size: 16, color: Colors.white70),
-                    label: const Text('View Property', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    icon: const Icon(Icons.remove_red_eye_outlined, size: 16, color: Color(0xFF475569)),
+                    label: const Text('View Property', style: TextStyle(color: Color(0xFF475569), fontSize: 12, fontWeight: FontWeight.w600)),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white24),
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                     ),
@@ -1057,7 +1206,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             const SizedBox(height: 18),
             const Text(
               'No Buyer Inquiries Found',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -1065,7 +1214,7 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
                   ? 'No inquiries match "$_searchQuery". Try searching a different term.'
                   : 'Active leads from buyers who expressed interest or requested calls in your territory will appear here.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
+              style: const TextStyle(color: textMuted, fontSize: 13, height: 1.4),
             ),
           ],
         ),
@@ -1085,12 +1234,12 @@ class _AgentInterestedLeadsScreenState extends State<AgentInterestedLeadsScreen>
             Text(
               _errorMessage ?? 'Failed to load inquiries',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 14),
+              style: const TextStyle(color: textMuted, fontSize: 14),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadLeads,
-              style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: darkSlate),
+              style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.white),
               child: const Text('Retry'),
             ),
           ],

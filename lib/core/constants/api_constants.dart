@@ -3,27 +3,45 @@ import 'package:flutter/foundation.dart';
 import '../storage/secure_storage_service.dart';
 
 class ApiConstants {
+  static const String defaultBaseUrl = 'https://zogo-realtor.onrender.com';
+
   static const List<String> candidateBaseUrls = [
-    'http://10.88.120.76:5000',
-    'http://127.0.0.1:5000',
+    defaultBaseUrl,
     'http://172.20.10.5:5000',
+    'http://127.0.0.1:5000',
+    'http://10.88.120.76:5000',
     'http://10.0.2.2:5000',
     'http://192.168.0.200:5000',
   ];
 
-  static const String defaultBaseUrl = 'http://10.88.120.76:5000';
+  static const List<String> _legacyLocalUrls = [
+    'http://172.20.10.5:5000',
+    'http://127.0.0.1:5000',
+    'http://10.88.120.76:5000',
+    'http://10.0.2.2:5000',
+    'http://192.168.0.200:5000',
+    'http://localhost:5000',
+  ];
+
   static String _currentBaseUrl = defaultBaseUrl;
 
   static String get baseUrl => _currentBaseUrl;
 
+  static String _normalizeUrl(String url) =>
+      url.trim().replaceFirst(RegExp(r'/+$'), '');
+
   static Future<void> init() async {
     try {
       final saved = await SecureStorageService().getServerUrl();
-      if (saved != null && saved.trim().isNotEmpty) {
-        _currentBaseUrl = saved.trim();
+      final normalized = saved == null ? '' : _normalizeUrl(saved);
+      if (normalized.isNotEmpty && !_legacyLocalUrls.contains(normalized)) {
+        _currentBaseUrl = normalized;
         debugPrint('ApiConstants: Active server URL -> $_currentBaseUrl');
       } else {
         _currentBaseUrl = defaultBaseUrl;
+        if (_legacyLocalUrls.contains(normalized)) {
+          await SecureStorageService().setServerUrl(defaultBaseUrl);
+        }
       }
     } catch (e) {
       debugPrint('ApiConstants: Error loading server URL: $e');
@@ -62,14 +80,17 @@ class ApiConstants {
 
   /// Pings a server URL to test responsiveness
   static Future<bool> pingUrl(String url) async {
-    final client = HttpClient()..connectionTimeout = const Duration(milliseconds: 1200);
+    final normalized = _normalizeUrl(url);
+    final isHttps = normalized.startsWith('https://');
+    final client = HttpClient()
+      ..connectionTimeout = Duration(milliseconds: isHttps ? 6000 : 1200);
     try {
-      final uri = Uri.parse('$url/api/Auth/login');
-      final req = await client.postUrl(uri);
-      req.headers.set('Content-Type', 'application/json');
-      req.write('{}');
-      final resp = await req.close().timeout(const Duration(milliseconds: 1500));
-      return resp.statusCode > 0;
+      final uri = Uri.parse('$normalized/api/v1/health');
+      final req = await client.getUrl(uri);
+      final resp = await req.close().timeout(
+            Duration(milliseconds: isHttps ? 8000 : 1500),
+          );
+      return resp.statusCode >= 200 && resp.statusCode < 500;
     } catch (_) {
       return false;
     } finally {
@@ -78,7 +99,7 @@ class ApiConstants {
   }
 
   static Future<void> setBaseUrl(String url) async {
-    _currentBaseUrl = url.trim();
+    _currentBaseUrl = _normalizeUrl(url);
     try {
       await SecureStorageService().setServerUrl(_currentBaseUrl);
       debugPrint('ApiConstants: Updated server URL -> $_currentBaseUrl');
@@ -90,6 +111,8 @@ class ApiConstants {
   static const String login = '/api/Auth/login';
   static const String register = '/api/Auth/register';
   static const String googleLogin = '/api/Auth/google';
+  static const String agreements = '/api/v1/agreements';
+  static String agreementByType(String type) => '/api/v1/agreements/$type';
 
   // Buyer endpoints
   static const String buyerProperties = '/api/v1/buyer/properties';
@@ -100,6 +123,7 @@ class ApiConstants {
   static const String myVisits = '/api/v1/visits/my';
   static const String offers = '/api/v1/offers';
   static const String myOffers = '/api/v1/offers/my';
+  static const String sellerOffers = '/api/v1/offers/seller/my';
   static const String transactions = '/api/v1/transactions';
   static const String notifications = '/api/v1/notifications';
   static const String notificationsUnreadCount = '/api/v1/notifications/unread-count';
@@ -114,6 +138,8 @@ class ApiConstants {
   static const String agentVisits = '/api/v1/visits/agent';
   static String agentMarkVisited(String propertyId) => '/api/v1/agent/properties/$propertyId/visit';
   static String agentMarkVisitRequested(String propertyId) => '/api/v1/agent/properties/$propertyId/visit-request';
+  static String agentMarkDocumentsRequested(String propertyId) => '/api/v1/agent/properties/$propertyId/documents-request';
+  static String agentMarkFinalOffer(String propertyId) => '/api/v1/agent/properties/$propertyId/final-offer';
 
   // Admin & Review endpoints
   static const String adminProperties = '/api/v1/admin/properties';

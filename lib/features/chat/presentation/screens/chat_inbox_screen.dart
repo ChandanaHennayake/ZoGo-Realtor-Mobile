@@ -17,8 +17,10 @@ class ChatInboxScreen extends StatefulWidget {
 class _ChatInboxScreenState extends State<ChatInboxScreen> {
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color purpleAccent = Color(0xFF6366F1);
-  static const Color darkSlate = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF131823);
+  static const Color darkSlate = Color(0xFFF7F9FA);
+  static const Color cardDark = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   final ChatService _chatService = ChatService();
   final TextEditingController _searchController = TextEditingController();
@@ -94,18 +96,18 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: darkSlate,
       appBar: AppBar(
-        backgroundColor: darkSlate,
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Messages & In-App Chats',
           style: TextStyle(
-            color: Colors.white,
+            color: textPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 18,
             letterSpacing: -0.3,
@@ -123,26 +125,26 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
         children: [
           // Search Header
           Container(
-            color: darkSlate,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
             child: Container(
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: TextField(
                 controller: _searchController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: textPrimary, fontSize: 13),
                 onChanged: (val) => setState(() => _searchQuery = val),
                 decoration: InputDecoration(
                   hintText: 'Search chats by name or property...',
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                  hintStyle: const TextStyle(color: textMuted, fontSize: 13),
                   prefixIcon: const Icon(Icons.search_rounded, color: primaryCyan, size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, color: Colors.white60, size: 18),
+                          icon: const Icon(Icons.clear_rounded, color: textMuted, size: 18),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
@@ -155,6 +157,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
               ),
             ),
           ),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
 
           // Conversation List
           Expanded(
@@ -203,13 +206,13 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: Colors.white10),
+                                    border: Border.all(color: const Color(0xFFE2E8F0)),
                                   ),
                                   child: Row(
                                     children: [
                                       CircleAvatar(
                                         radius: 24,
-                                        backgroundColor: roleColor.withValues(alpha: 0.2),
+                                        backgroundColor: roleColor.withValues(alpha: 0.14),
                                         child: Text(
                                           participantName.isNotEmpty ? participantName[0].toUpperCase() : 'U',
                                           style: TextStyle(
@@ -230,7 +233,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                                   child: Text(
                                                     participantName,
                                                     style: const TextStyle(
-                                                      color: Colors.white,
+                                                      color: textPrimary,
                                                       fontWeight: FontWeight.w700,
                                                       fontSize: 15,
                                                     ),
@@ -240,7 +243,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                   decoration: BoxDecoration(
-                                                    color: roleColor.withValues(alpha: 0.15),
+                                                    color: roleColor.withValues(alpha: 0.12),
                                                     borderRadius: BorderRadius.circular(4),
                                                   ),
                                                   child: Text(
@@ -255,15 +258,15 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                                 const SizedBox(width: 8),
                                                 Text(
                                                   timestamp,
-                                                  style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                                                 ),
                                               ],
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
                                               propertyTitle,
-                                              style: TextStyle(
-                                                color: primaryCyan.withValues(alpha: 0.85),
+                                              style: const TextStyle(
+                                                color: primaryCyan,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -274,7 +277,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                             Text(
                                               lastMsg,
                                               style: const TextStyle(
-                                                color: Colors.white60,
+                                                color: textMuted,
                                                 fontSize: 13,
                                               ),
                                               maxLines: 1,
@@ -284,7 +287,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.white24),
+                                      const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF94A3B8)),
                                     ],
                                   ),
                                 ),
@@ -317,7 +320,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
             const SizedBox(height: 18),
             const Text(
               'No Message Threads Yet',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -325,7 +328,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                   ? 'No conversations match "$_searchQuery".'
                   : 'Direct chats initiated with realtors, sellers, or buyers will be organized here.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
+              style: const TextStyle(color: textMuted, fontSize: 13, height: 1.4),
             ),
           ],
         ),

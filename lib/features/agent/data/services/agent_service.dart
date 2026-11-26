@@ -240,6 +240,66 @@ class AgentService {
   }
 
   // ============================================================
+  // MARK DOCUMENTS REQUESTED (PUT /api/v1/agent/properties/{propertyId}/documents-request)
+  // ============================================================
+  Future<bool> markDocumentsRequested(
+    String propertyId, {
+    required String buyerId,
+    String? notes,
+  }) async {
+    try {
+      final headers = await _authHeaders();
+      final url = ApiConstants.agentMarkDocumentsRequested(propertyId);
+      final body = {
+        'buyerId': buyerId,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      };
+
+      final response = await _dio.put(
+        url,
+        data: body,
+        options: Options(headers: headers),
+      );
+
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('MARK DOCUMENTS REQUESTED ERROR: $e');
+      return false;
+    }
+  }
+
+  // ============================================================
+  // MARK FINAL OFFER (PUT /api/v1/agent/properties/{propertyId}/final-offer)
+  // ============================================================
+  Future<bool> markFinalOffer(
+    String propertyId, {
+    required String buyerId,
+    required double offerAmount,
+    String? notes,
+  }) async {
+    try {
+      final headers = await _authHeaders();
+      final url = ApiConstants.agentMarkFinalOffer(propertyId);
+      final body = {
+        'buyerId': buyerId,
+        'offerAmount': offerAmount,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      };
+
+      final response = await _dio.put(
+        url,
+        data: body,
+        options: Options(headers: headers),
+      );
+
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('MARK FINAL OFFER ERROR: $e');
+      return false;
+    }
+  }
+
+  // ============================================================
   // MARK AS SOLD
   // ============================================================
   Future<bool> markSold(String propertyId, {String? buyerId}) async {

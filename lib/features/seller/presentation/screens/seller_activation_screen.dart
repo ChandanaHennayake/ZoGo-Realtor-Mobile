@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/agreement_service.dart';
+import '../../../../core/widgets/agreement_acceptance_card.dart';
 
 /// Seller activation screen.
 ///
@@ -23,8 +25,39 @@ class SellerActivationScreen extends StatefulWidget {
 
 class _SellerActivationScreenState extends State<SellerActivationScreen> {
   bool _isActivating = false;
+  AgreementModel? _sellerAgreement;
+  bool _loadingAgreement = true;
+  String? _agreementError;
+  bool _acceptedAgreement = false;
 
   static const Color primaryCyan = Color(0xFF00C6D4);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSellerAgreement();
+  }
+
+  Future<void> _loadSellerAgreement() async {
+    setState(() {
+      _loadingAgreement = true;
+      _agreementError = null;
+    });
+    try {
+      final agreement = await AgreementService().getAgreementByType('SELLER');
+      if (!mounted) return;
+      setState(() {
+        _sellerAgreement = agreement;
+        _loadingAgreement = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _agreementError = e.toString().replaceFirst('Exception: ', '');
+        _loadingAgreement = false;
+      });
+    }
+  }
 
   // ============================================================
   // ACTIVATE
@@ -32,6 +65,11 @@ class _SellerActivationScreenState extends State<SellerActivationScreen> {
 
   Future<void> _activateSeller() async {
     if (_isActivating) {
+      return;
+    }
+
+    if (!_acceptedAgreement) {
+      _showMessage('Please read and accept the Seller Agreement first.');
       return;
     }
 
@@ -173,6 +211,22 @@ class _SellerActivationScreenState extends State<SellerActivationScreen> {
                       description:
                           'Update your property information whenever needed.',
                     ),
+
+                    const SizedBox(height: 20),
+
+                    AgreementAcceptanceCard(
+                      agreementLabel: 'Seller Agreement',
+                      agreement: _sellerAgreement,
+                      isLoading: _loadingAgreement,
+                      loadError: _agreementError,
+                      isAccepted: _acceptedAgreement,
+                      onAcceptedChanged: (v) {
+                        setState(() {
+                          _acceptedAgreement = v;
+                        });
+                      },
+                      onRetry: _loadSellerAgreement,
+                    ),
                   ],
                 ),
               ),
@@ -186,7 +240,7 @@ class _SellerActivationScreenState extends State<SellerActivationScreen> {
                     width: double.infinity,
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: _isActivating ? null : _activateSeller,
+                      onPressed: (_isActivating || !_acceptedAgreement) ? null : _activateSeller,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryCyan,
                         foregroundColor: Colors.white,

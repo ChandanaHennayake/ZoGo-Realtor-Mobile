@@ -70,7 +70,13 @@ class AgentPropertyItem {
       case 5:
         return 'Negotiating';
       case 6:
+        return 'Final Offer';
+      case 7:
         return 'Offer Accepted';
+      case 8:
+        return 'Offer Rejected';
+      case 10:
+        return 'Sold';
       default:
         return 'Status $interactionStatus';
     }

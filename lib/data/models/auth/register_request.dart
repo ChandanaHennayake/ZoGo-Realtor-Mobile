@@ -4,6 +4,8 @@ class RegisterRequest {
   final String email;
   final String? phoneNumber;
   final String password;
+  final bool acceptBuyerAgreement;
+  final String? agreementId;
 
   const RegisterRequest({
     required this.firstName,
@@ -11,6 +13,8 @@ class RegisterRequest {
     required this.email,
     this.phoneNumber,
     required this.password,
+    required this.acceptBuyerAgreement,
+    this.agreementId,
   });
 
   Map<String, dynamic> toJson() {
@@ -20,6 +24,8 @@ class RegisterRequest {
       'email': email,
       'phoneNumber': phoneNumber,
       'password': password,
+      'acceptBuyerAgreement': acceptBuyerAgreement,
+      if (agreementId != null && agreementId!.isNotEmpty) 'agreementId': agreementId,
     };
   }
 }

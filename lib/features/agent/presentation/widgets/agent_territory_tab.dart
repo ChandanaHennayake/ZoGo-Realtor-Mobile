@@ -725,6 +725,8 @@ class _AgentTerritoryTabState extends State<AgentTerritoryTab> {
                       MaterialPageRoute(
                         builder: (_) => BuyerPropertyDetailsScreen(
                           propertyId: item.propertyId,
+                          isAgentView: true,
+                          sellerName: item.listerName,
                           sellerPhoneNumber: item.listerPhone,
                         ),
                       ),

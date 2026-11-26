@@ -12,10 +12,12 @@ class AdminPropertyQueueScreen extends StatefulWidget {
 }
 
 class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
-  static const Color slateBg = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF161B26);
+  static const Color slateBg = Color(0xFFF7F9FA);
+  static const Color cardDark = Color(0xFFFFFFFF);
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color purpleAccent = Color(0xFF6366F1);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   final AdminPropertyService _adminService = AdminPropertyService();
   final TextEditingController _searchController = TextEditingController();
@@ -95,20 +97,21 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
       appBar: AppBar(
         backgroundColor: cardDark,
         elevation: 0,
+        iconTheme: const IconThemeData(color: textPrimary),
         title: const Row(
           children: [
             Icon(Icons.admin_panel_settings_rounded, color: primaryCyan, size: 22),
             SizedBox(width: 10),
             Text(
               'Property Review Queue',
-              style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+              style: TextStyle(color: textPrimary, fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Refresh Queue',
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+            icon: const Icon(Icons.refresh_rounded, color: primaryCyan),
             onPressed: _loadProperties,
           ),
         ],
@@ -132,14 +135,14 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
           TextField(
             controller: _searchController,
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: 'Search by title, ref no, seller, or district...',
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+              hintStyle: const TextStyle(color: textMuted, fontSize: 13),
               prefixIcon: const Icon(Icons.search_rounded, color: primaryCyan, size: 20),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, color: Colors.white38, size: 18),
+                      icon: const Icon(Icons.clear_rounded, color: textMuted, size: 18),
                       onPressed: () {
                         _searchController.clear();
                         setState(() {});
@@ -151,11 +154,11 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.white10),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.white10),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -197,7 +200,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: isSelected ? Colors.black : Colors.white70,
+          color: isSelected ? Colors.white : textMuted,
         ),
       ),
       selected: isSelected,
@@ -212,7 +215,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: isSelected ? chipColor : Colors.white12,
+          color: isSelected ? chipColor : const Color(0xFFE2E8F0),
         ),
       ),
     );
@@ -226,7 +229,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
           children: [
             CircularProgressIndicator(strokeWidth: 2, color: primaryCyan),
             SizedBox(height: 14),
-            Text('Fetching submitted listings...', style: TextStyle(color: Colors.white60, fontSize: 13)),
+            Text('Fetching submitted listings...', style: TextStyle(color: textMuted, fontSize: 13)),
           ],
         ),
       );
@@ -241,11 +244,11 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
             children: [
               const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 40),
               const SizedBox(height: 12),
-              Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: textMuted, fontSize: 13)),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _loadProperties,
-                style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.black),
+                style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.white),
                 child: const Text('Retry'),
               ),
             ],
@@ -279,14 +282,14 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
             const Center(
               child: Text(
                 'Approval Queue is Clean',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textPrimary),
               ),
             ),
             const SizedBox(height: 6),
             const Center(
               child: Text(
                 'No listings pending review matching your filters.',
-                style: TextStyle(fontSize: 13, color: Colors.white60),
+                style: TextStyle(fontSize: 13, color: textMuted),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -315,10 +318,10 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
       decoration: BoxDecoration(
         color: cardDark,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -382,7 +385,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
                             ),
                           )
                         : const Center(
-                            child: Icon(Icons.home_work_outlined, color: Colors.white24, size: 30),
+                            child: Icon(Icons.home_work_outlined, color: Color(0xFF94A3B8), size: 30),
                           ),
                   ),
                 ),
@@ -395,14 +398,14 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
                     children: [
                       Text(
                         item.title,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${item.districtName} • ${item.propertyTypeName}',
-                        style: const TextStyle(color: Colors.white60, fontSize: 11),
+                        style: const TextStyle(color: textMuted, fontSize: 11),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -417,19 +420,19 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Colors.white10),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
 
           // Footer: Seller name, documents badge, and review action
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             child: Row(
               children: [
-                const Icon(Icons.person_outline_rounded, color: Colors.white38, size: 14),
+                const Icon(Icons.person_outline_rounded, color: textMuted, size: 14),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     item.ownerName,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    style: const TextStyle(color: Color(0xFF475569), fontSize: 11),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -439,7 +442,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
                   decoration: BoxDecoration(
                     color: slateBg,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Row(
                     children: [
@@ -447,7 +450,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
                       const SizedBox(width: 4),
                       Text(
                         '${item.documentCount} Docs',
-                        style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: Color(0xFF475569), fontSize: 10, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -470,7 +473,7 @@ class _AdminPropertyQueueScreenState extends State<AdminPropertyQueueScreen> {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryCyan,
-                    foregroundColor: Colors.black,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     elevation: 0,

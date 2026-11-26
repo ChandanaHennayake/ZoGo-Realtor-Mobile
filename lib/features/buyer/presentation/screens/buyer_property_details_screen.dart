@@ -87,8 +87,10 @@ class _BuyerPropertyDetailsScreenState
       _isFavorite = widget.initialItem!.isFavorite;
     }
     _loadPropertyDetails();
-    _loadFavoriteState();
-    _loadInitialInterest();
+    if (!widget.isAgentView) {
+      _loadFavoriteState();
+      _loadInitialInterest();
+    }
   }
 
   Future<void> _loadInitialInterest() async {
@@ -210,30 +212,33 @@ class _BuyerPropertyDetailsScreenState
         ),
         iconTheme: const IconThemeData(color: darkText),
         actions: [
-          // Favorite Action Button in AppBar
-          IconButton(
-            tooltip: _isFavorite ? 'Remove from favorites' : 'Add to favorites',
-            onPressed: _handleToggleFavorite,
-            icon: _isTogglingFavorite
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: pinkAccent,
+          if (!widget.isAgentView)
+            // Favorite Action Button in AppBar
+            IconButton(
+              tooltip: _isFavorite ? 'Remove from favorites' : 'Add to favorites',
+              onPressed: _handleToggleFavorite,
+              icon: _isTogglingFavorite
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: pinkAccent,
+                      ),
+                    )
+                  : Icon(
+                      _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: _isFavorite ? pinkAccent : darkText,
                     ),
-                  )
-                : Icon(
-                    _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    color: _isFavorite ? pinkAccent : darkText,
-                  ),
-          ),
+            ),
           IconButton(
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () {
               _loadPropertyDetails();
-              _loadFavoriteState();
+              if (!widget.isAgentView) {
+                _loadFavoriteState();
+              }
             },
           ),
         ],
@@ -376,9 +381,7 @@ class _BuyerPropertyDetailsScreenState
                       },
                     ),
 
-                    const SizedBox(height: 20),
-
-                    // PHASE 4: Buyer Property Interaction Section
+                    // PHASE 4: Buyer Property Interaction Section (shown only when Interested or Visit Requested+)
                     BuyerInteractionSection(
                       key: _interactionKey,
                       propertyId: p.propertyId,
@@ -388,6 +391,7 @@ class _BuyerPropertyDetailsScreenState
                       agentUserId: p.agentUserId,
                       districtId: p.districtId,
                       districtName: p.districtName,
+                      isInterested: _isInterested,
                     ),
                   ],
                 ],
@@ -401,6 +405,80 @@ class _BuyerPropertyDetailsScreenState
 
   Widget _buildBottomChatBar(BuyerPropertyDetails p) {
     if (widget.isAgentView) {
+      final hasBuyerContext = widget.buyerUserId != null && widget.buyerUserId!.trim().isNotEmpty;
+      if (!hasBuyerContext) {
+        final sellerName = (widget.sellerName != null && widget.sellerName!.trim().isNotEmpty)
+            ? widget.sellerName!.trim()
+            : 'Property Seller';
+        final sellerPhone = (widget.sellerPhoneNumber != null && widget.sellerPhoneNumber!.trim().isNotEmpty)
+            ? widget.sellerPhoneNumber!.trim()
+            : '';
+        return Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.storefront_rounded, color: Color(0xFF10B981), size: 22),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        sellerName,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: darkText),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        sellerPhone.isNotEmpty ? sellerPhone : 'Listing Owner',
+                        style: const TextStyle(fontSize: 11, color: secondaryGray, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+                if (sellerPhone.isNotEmpty)
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final cleaned = sellerPhone.replaceAll(RegExp(r'[^\d+]'), '');
+                      final uri = Uri.parse('tel:$cleaned');
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      elevation: 0,
+                    ),
+                    icon: const Icon(Icons.phone_rounded, size: 16),
+                    label: const Text('Call Seller', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }
+
       final buyerName = (widget.buyerName != null && widget.buyerName!.trim().isNotEmpty)
           ? widget.buyerName!.trim()
           : 'Interested Buyer';
@@ -1663,14 +1741,14 @@ class _BuyerPropertyDetailsScreenState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0D14),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E293B), width: 1.5),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1686,11 +1764,10 @@ class _BuyerPropertyDetailsScreenState
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                      color: primaryCyan.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
                     ),
-                    child: const Icon(Icons.support_agent_rounded, color: Color(0xFF3B82F6), size: 20),
+                    child: const Icon(Icons.support_agent_rounded, color: primaryCyan, size: 20),
                   ),
                   const SizedBox(width: 10),
                   const Column(
@@ -1701,14 +1778,14 @@ class _BuyerPropertyDetailsScreenState
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: Color(0xFF0F172A),
                         ),
                       ),
                       Text(
                         'Direct Contact & Negotiation Hub',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -1718,47 +1795,48 @@ class _BuyerPropertyDetailsScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                 ),
                 child: const Text(
-                  'ACTIVE INQUIRY',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF10B981)),
+                  'AGENT VIEW',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF047857)),
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 16),
-          const Divider(color: Color(0xFF1E293B)),
-          const SizedBox(height: 12),
+          if (widget.buyerUserId != null && widget.buyerUserId!.trim().isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Divider(color: Color(0xFFE2E8F0)),
+            const SizedBox(height: 12),
 
-          // Interested Buyer Contact Card
-          Container(
+            // Interested Buyer Contact Card
+            Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF161B26),
+              color: const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'INTERESTED BUYER',
                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF3B82F6), letterSpacing: 0.5),
                     ),
-                    const Row(
+                    Row(
                       children: [
                         Icon(Icons.verified_rounded, size: 12, color: Color(0xFF10B981)),
                         SizedBox(width: 4),
                         Text(
                           'Verified Buyer',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF10B981)),
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
                         ),
                       ],
                     ),
@@ -1769,10 +1847,10 @@ class _BuyerPropertyDetailsScreenState
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+                      backgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.14),
                       child: Text(
                         buyerName.isNotEmpty ? buyerName[0].toUpperCase() : 'B',
-                        style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF3B82F6), fontSize: 16),
+                        style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF2563EB), fontSize: 16),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1782,7 +1860,7 @@ class _BuyerPropertyDetailsScreenState
                         children: [
                           Text(
                             buyerName,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Colors.white),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0F172A)),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1793,7 +1871,7 @@ class _BuyerPropertyDetailsScreenState
                               const SizedBox(width: 4),
                               Text(
                                 buyerPhone,
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF10B981), fontFamily: 'monospace'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF047857), fontFamily: 'monospace'),
                               ),
                             ],
                           ),
@@ -1837,7 +1915,8 @@ class _BuyerPropertyDetailsScreenState
                 ),
               ],
             ),
-          ),
+            ),
+          ],
 
           const SizedBox(height: 12),
 
@@ -1845,16 +1924,16 @@ class _BuyerPropertyDetailsScreenState
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF161B26),
+              color: const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.15),
-                  child: const Icon(Icons.storefront_rounded, size: 18, color: Color(0xFF10B981)),
+                  backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.14),
+                  child: const Icon(Icons.storefront_rounded, size: 18, color: Color(0xFF047857)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1868,13 +1947,13 @@ class _BuyerPropertyDetailsScreenState
                       const SizedBox(height: 2),
                       Text(
                         sellerName,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         sellerPhone,
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontFamily: 'monospace'),
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF475569), fontFamily: 'monospace'),
                       ),
                     ],
                   ),
@@ -1882,7 +1961,7 @@ class _BuyerPropertyDetailsScreenState
                 IconButton.outlined(
                   tooltip: 'Call Seller',
                   style: IconButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF1E293B)),
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
                     foregroundColor: const Color(0xFF10B981),
                   ),
                   icon: const Icon(Icons.phone_outlined, size: 18),

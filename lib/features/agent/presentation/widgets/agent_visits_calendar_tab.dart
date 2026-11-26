@@ -1149,6 +1149,7 @@ class _AgentVisitsCalendarTabState extends State<AgentVisitsCalendarTab> {
                       MaterialPageRoute(
                         builder: (_) => BuyerPropertyDetailsScreen(
                           propertyId: item.propertyId,
+                          isAgentView: true,
                           buyerUserId: item.buyerId,
                           buyerName: item.buyerName,
                           buyerPhoneNumber: item.buyerPhone,

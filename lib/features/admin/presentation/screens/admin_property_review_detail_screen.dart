@@ -21,10 +21,12 @@ class AdminPropertyReviewDetailScreen extends StatefulWidget {
 
 class _AdminPropertyReviewDetailScreenState
     extends State<AdminPropertyReviewDetailScreen> {
-  static const Color slateBg = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF161B26);
+  static const Color slateBg = Color(0xFFF7F9FA);
+  static const Color cardDark = Color(0xFFFFFFFF);
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color purpleAccent = Color(0xFF6366F1);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   final AdminPropertyService _adminService = AdminPropertyService();
 
@@ -89,17 +91,17 @@ class _AdminPropertyReviewDetailScreenState
           children: [
             Icon(Icons.verified_rounded, color: Color(0xFF10B981), size: 24),
             SizedBox(width: 8),
-            Text('Approve & Publish', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+            Text('Approve & Publish', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
           ],
         ),
         content: Text(
           'Are you sure you want to approve "${_details?.title ?? widget.propertyTitle}"? It will immediately be published and visible to all buyers and territory agents.',
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+          style: const TextStyle(color: textMuted, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+            child: const Text('Cancel', style: TextStyle(color: textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -157,7 +159,7 @@ class _AdminPropertyReviewDetailScreenState
           children: [
             Icon(Icons.edit_note_rounded, color: purpleAccent, size: 24),
             SizedBox(width: 8),
-            Text('Request Changes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+            Text('Request Changes', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
           ],
         ),
         content: Form(
@@ -168,20 +170,20 @@ class _AdminPropertyReviewDetailScreenState
             children: [
               const Text(
                 'Explain what details, legal documents, or photos the seller needs to update before approval:',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: textMuted, fontSize: 13),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: notesController,
                 maxLines: 4,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'e.g. Please upload clear survey plan with local authority seal...',
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                  hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                   filled: true,
                   fillColor: slateBg,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: purpleAccent)),
                 ),
                 validator: (val) {
@@ -197,7 +199,7 @@ class _AdminPropertyReviewDetailScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+            child: const Text('Cancel', style: TextStyle(color: textMuted)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -262,7 +264,7 @@ class _AdminPropertyReviewDetailScreenState
           children: [
             Icon(Icons.cancel_outlined, color: Colors.redAccent, size: 24),
             SizedBox(width: 8),
-            Text('Decline Listing', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+            Text('Decline Listing', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
           ],
         ),
         content: Form(
@@ -273,20 +275,20 @@ class _AdminPropertyReviewDetailScreenState
             children: [
               const Text(
                 'Provide reason for outright listing rejection (e.g. fraudulent title, duplicate entry):',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: textMuted, fontSize: 13),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: reasonController,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'Enter reason for rejection...',
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                  hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
                   filled: true,
                   fillColor: slateBg,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.redAccent)),
                 ),
                 validator: (val) {
@@ -302,7 +304,7 @@ class _AdminPropertyReviewDetailScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+            child: const Text('Cancel', style: TextStyle(color: textMuted)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -387,15 +389,15 @@ class _AdminPropertyReviewDetailScreenState
         elevation: 0,
         title: Text(
           _details?.title ?? widget.propertyTitle,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: textPrimary),
         actions: [
           IconButton(
             tooltip: 'Refresh Review',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Icons.refresh_rounded, color: primaryCyan),
             onPressed: _loadDetails,
           ),
         ],
@@ -413,7 +415,7 @@ class _AdminPropertyReviewDetailScreenState
           children: [
             CircularProgressIndicator(strokeWidth: 2, color: primaryCyan),
             SizedBox(height: 14),
-            Text('Loading review package & legal documents...', style: TextStyle(color: Colors.white60, fontSize: 13)),
+            Text('Loading review package & legal documents...', style: TextStyle(color: textMuted, fontSize: 13)),
           ],
         ),
       );
@@ -428,11 +430,11 @@ class _AdminPropertyReviewDetailScreenState
             children: [
               const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 40),
               const SizedBox(height: 12),
-              Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: textMuted, fontSize: 13)),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _loadDetails,
-                style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.black),
+                style: ElevatedButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.white),
                 child: const Text('Retry'),
               ),
             ],
@@ -452,7 +454,7 @@ class _AdminPropertyReviewDetailScreenState
           decoration: BoxDecoration(
             color: cardDark,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,9 +464,9 @@ class _AdminPropertyReviewDetailScreenState
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: primaryCyan.withValues(alpha: 0.15),
+                      color: primaryCyan.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: primaryCyan.withValues(alpha: 0.4)),
+                      border: Border.all(color: primaryCyan.withValues(alpha: 0.35)),
                     ),
                     child: Text(
                       d.referenceNo,
@@ -481,7 +483,7 @@ class _AdminPropertyReviewDetailScreenState
                     ),
                     child: Text(
                       d.statusName.toUpperCase(),
-                      style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w800, fontSize: 11),
+                      style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w800, fontSize: 11),
                     ),
                   ),
                 ],
@@ -489,12 +491,12 @@ class _AdminPropertyReviewDetailScreenState
               const SizedBox(height: 12),
               Text(
                 d.title,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
                 '${d.addressLine1}, ${d.cityName}, ${d.districtName}',
-                style: const TextStyle(color: Colors.white60, fontSize: 13),
+                style: const TextStyle(color: textMuted, fontSize: 13),
               ),
               const SizedBox(height: 12),
               Text(
@@ -512,7 +514,7 @@ class _AdminPropertyReviewDetailScreenState
           decoration: BoxDecoration(
             color: cardDark,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,7 +523,7 @@ class _AdminPropertyReviewDetailScreenState
                 children: [
                   Icon(Icons.person_pin_rounded, color: purpleAccent, size: 20),
                   SizedBox(width: 8),
-                  Text('Seller / Lister Contact', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Seller / Lister Contact', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -529,7 +531,7 @@ class _AdminPropertyReviewDetailScreenState
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: purpleAccent.withValues(alpha: 0.2),
+                    backgroundColor: purpleAccent.withValues(alpha: 0.14),
                     child: Text(
                       d.ownerName.isNotEmpty ? d.ownerName[0].toUpperCase() : 'S',
                       style: const TextStyle(color: purpleAccent, fontWeight: FontWeight.bold),
@@ -540,9 +542,9 @@ class _AdminPropertyReviewDetailScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(d.ownerName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                        Text(d.ownerName, style: const TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: 14)),
                         if (d.ownerEmail.isNotEmpty)
-                          Text(d.ownerEmail, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                          Text(d.ownerEmail, style: const TextStyle(color: textMuted, fontSize: 12)),
                         if (d.ownerPhone.isNotEmpty)
                           Text(d.ownerPhone, style: const TextStyle(color: primaryCyan, fontSize: 12, fontFamily: 'monospace')),
                       ],
@@ -558,7 +560,7 @@ class _AdminPropertyReviewDetailScreenState
                   const SizedBox(width: 6),
                   IconButton.filled(
                     tooltip: 'Chat Seller',
-                    style: IconButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.black),
+                    style: IconButton.styleFrom(backgroundColor: primaryCyan, foregroundColor: Colors.white),
                     icon: const Icon(Icons.chat_rounded, size: 18),
                     onPressed: () {
                       Navigator.push(
@@ -589,7 +591,7 @@ class _AdminPropertyReviewDetailScreenState
           decoration: BoxDecoration(
             color: cardDark,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,7 +600,7 @@ class _AdminPropertyReviewDetailScreenState
                 children: [
                   Icon(Icons.home_work_rounded, color: primaryCyan, size: 20),
                   SizedBox(width: 8),
-                  Text('Listing Specifications', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Listing Specifications', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -617,9 +619,9 @@ class _AdminPropertyReviewDetailScreenState
               ),
               if (d.description != null && d.description!.trim().isNotEmpty) ...[
                 const SizedBox(height: 14),
-                const Divider(color: Colors.white10, height: 1),
+                const Divider(color: Color(0xFFE2E8F0), height: 1),
                 const SizedBox(height: 12),
-                Text(d.description!.trim(), style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4)),
+                Text(d.description!.trim(), style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4)),
               ],
             ],
           ),
@@ -632,7 +634,7 @@ class _AdminPropertyReviewDetailScreenState
           decoration: BoxDecoration(
             color: cardDark,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -641,13 +643,13 @@ class _AdminPropertyReviewDetailScreenState
                 children: [
                   Icon(Icons.gavel_rounded, color: Color(0xFFF59E0B), size: 20),
                   SizedBox(width: 8),
-                  Text('Legal & Title Check', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Legal & Title Check', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                 ],
               ),
               const SizedBox(height: 12),
               _buildLegalRow('Ownership Type', d.ownershipTypeName ?? 'Freehold'),
               _buildLegalRow('Active Mortgage', d.hasMortgage ? 'Yes (${d.mortgageProvider ?? "Not specified"})' : 'No Mortgage'),
-              _buildLegalRow('Disputes / Legal Issues', d.hasLegalIssues ? '⚠️ Reported: ${d.legalIssueDescription ?? ""}' : 'Clean Title (No disputes reported)'),
+              _buildLegalRow('Disputes / Legal Issues', d.hasLegalIssues ? 'Reported: ${d.legalIssueDescription ?? ""}' : 'Clean Title (No disputes reported)'),
             ],
           ),
         ),
@@ -659,7 +661,7 @@ class _AdminPropertyReviewDetailScreenState
           decoration: BoxDecoration(
             color: cardDark,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,12 +670,12 @@ class _AdminPropertyReviewDetailScreenState
                 children: [
                   const Icon(Icons.folder_shared_rounded, color: primaryCyan, size: 20),
                   const SizedBox(width: 8),
-                  Text('Official Documents (${d.documents.length})', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Official Documents (${d.documents.length})', style: const TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                 ],
               ),
               const SizedBox(height: 12),
               if (d.documents.isEmpty)
-                const Text('No legal files uploaded by lister yet.', style: TextStyle(color: Colors.white38, fontSize: 12))
+                const Text('No legal files uploaded by lister yet.', style: TextStyle(color: textMuted, fontSize: 12))
               else
                 ...d.documents.map((doc) => Container(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -681,7 +683,7 @@ class _AdminPropertyReviewDetailScreenState
                       decoration: BoxDecoration(
                         color: slateBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white12),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
                       child: Row(
                         children: [
@@ -691,8 +693,8 @@ class _AdminPropertyReviewDetailScreenState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(doc.documentType, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-                                Text(doc.documentName, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                                Text(doc.documentType, style: const TextStyle(color: textPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
+                                Text(doc.documentName, style: const TextStyle(color: textMuted, fontSize: 11)),
                               ],
                             ),
                           ),
@@ -712,7 +714,7 @@ class _AdminPropertyReviewDetailScreenState
             decoration: BoxDecoration(
               color: cardDark,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -721,7 +723,7 @@ class _AdminPropertyReviewDetailScreenState
                   children: [
                     const Icon(Icons.photo_library_rounded, color: purpleAccent, size: 20),
                     const SizedBox(width: 8),
-                    Text('Photos & Media (${d.media.length})', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text('Photos & Media (${d.media.length})', style: const TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -745,7 +747,7 @@ class _AdminPropertyReviewDetailScreenState
                                 m.mediaUrl,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) => const Center(
-                                  child: Icon(Icons.image_not_supported_rounded, color: Colors.white38),
+                                  child: Icon(Icons.image_not_supported_rounded, color: textMuted),
                                 ),
                               ),
                               if (m.isCover)
@@ -758,7 +760,7 @@ class _AdminPropertyReviewDetailScreenState
                                       color: primaryCyan,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: const Text('Cover', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                                    child: const Text('Cover', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                                   ),
                                 ),
                             ],
@@ -781,14 +783,14 @@ class _AdminPropertyReviewDetailScreenState
       decoration: BoxDecoration(
         color: slateBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: primaryCyan),
           const SizedBox(width: 6),
-          Text(text, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(text, style: const TextStyle(color: Color(0xFF334155), fontSize: 12, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -802,10 +804,10 @@ class _AdminPropertyReviewDetailScreenState
         children: [
           SizedBox(
             width: 130,
-            child: Text(label, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+            child: Text(label, style: const TextStyle(color: textMuted, fontSize: 12)),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            child: Text(value, style: const TextStyle(color: textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -824,7 +826,7 @@ class _AdminPropertyReviewDetailScreenState
             children: [
               SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: primaryCyan)),
               SizedBox(width: 12),
-              Text('Processing review action...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+              Text('Processing review action...', style: TextStyle(color: textMuted, fontSize: 13)),
             ],
           ),
         ),
@@ -835,7 +837,7 @@ class _AdminPropertyReviewDetailScreenState
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       decoration: const BoxDecoration(
         color: cardDark,
-        border: Border(top: BorderSide(color: Colors.white10)),
+        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Row(
         children: [

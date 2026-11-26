@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zogo_realtor/core/constants/api_constants.dart';
 import 'package:zogo_realtor/core/storage/secure_storage_service.dart';
+import 'package:zogo_realtor/features/buyer/data/services/buyer_offer_service.dart';
+import 'package:zogo_realtor/features/buyer/models/property_offer_model.dart';
 import 'package:zogo_realtor/features/seller/data/services/seller_service.dart';
 import 'package:zogo_realtor/features/seller/presentation/screens/create_property/property_amenities_screen.dart';
 import 'package:zogo_realtor/features/seller/presentation/screens/create_property/property_basic_screen.dart';
@@ -34,9 +37,11 @@ class _SellerPropertyDetailsScreenState
 
   final SellerService _sellerService = SellerService();
   final SecureStorageService _secureStorage = SecureStorageService();
+  final BuyerOfferService _offerService = BuyerOfferService();
 
   bool _isLoading = true;
   bool _isPublishing = false;
+  String? _processingOfferId;
   String? _errorMessage;
   String? _accessToken;
 
@@ -809,6 +814,8 @@ class _SellerPropertyDetailsScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildAdminFeedbackBanner(),
+                              _buildDocumentRequestsSection(),
+                              _buildFinalOffersSection(),
                               _buildStatusAndPriceCard(),
                               const SizedBox(height: 16),
                               _buildLocationCard(),
@@ -836,6 +843,449 @@ class _SellerPropertyDetailsScreenState
                   ),
                 ),
       bottomSheet: _buildBottomBar(),
+    );
+  }
+
+  List<Map<String, dynamic>> get _documentRequests {
+    final raw = _property['documentRequests'] ?? _property['DocumentRequests'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((m) => m.map((k, v) => MapEntry(k.toString(), v)))
+        .toList();
+  }
+
+  List<PropertyOfferModel> get _finalOffers {
+    final raw = _property['finalOffers'] ?? _property['FinalOffers'];
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((m) => PropertyOfferModel.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+  }
+
+  String _formatLkrAmount(double amount) {
+    final whole = amount.toStringAsFixed(0);
+    return whole.replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
+  }
+
+  Future<void> _callPhone(String phone) async {
+    final cleaned = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (cleaned.isEmpty) return;
+    try {
+      await launchUrl(Uri.parse('tel:$cleaned'), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  Future<void> _acceptFinalOffer(PropertyOfferModel offer) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Row(
+          children: [
+            Icon(Icons.verified_rounded, color: Color(0xFF10B981)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text('Confirm Buyer Selection', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+          ],
+        ),
+        content: Text(
+          'Accept final offer of LKR ${_formatLkrAmount(offer.offerAmount)} from ${offer.buyerName.isNotEmpty ? offer.buyerName : 'this buyer'}? This will complete the sale, mark the property as Sold, and decline other pending offers.',
+          style: const TextStyle(fontSize: 13.5, height: 1.4),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.check_circle_rounded, size: 16),
+            label: const Text('Confirm & Sell'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    setState(() => _processingOfferId = offer.offerId);
+    try {
+      await _offerService.acceptOffer(offer.offerId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Final offer accepted! Property marked as Sold.'),
+          backgroundColor: Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await _loadAllPropertyData();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _processingOfferId = null);
+    }
+  }
+
+  Future<void> _declineFinalOffer(PropertyOfferModel offer) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text('Decline Final Offer', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        content: Text(
+          'Decline offer of LKR ${_formatLkrAmount(offer.offerAmount)} from ${offer.buyerName.isNotEmpty ? offer.buyerName : 'buyer'}?',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Decline'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    setState(() => _processingOfferId = offer.offerId);
+    try {
+      await _offerService.rejectOffer(
+        offer.offerId,
+        reason: 'Offer declined by seller',
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Offer declined.'),
+          backgroundColor: Color(0xFFEF4444),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await _loadAllPropertyData();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _processingOfferId = null);
+    }
+  }
+
+  Widget _buildDocumentRequestsSection() {
+    final requests = _documentRequests;
+    if (requests.isEmpty) return const SizedBox.shrink();
+
+    final typeName = _getPropertyTypeName((_property['propertyTypeId'] as num?)?.toInt());
+    final title = (_property['title'] ?? 'Property').toString();
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF59E0B), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.description_rounded, size: 18, color: Color(0xFFB45309)),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Document Requested — Buyer Details',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF92400E),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Advisor requested verification documents for "$title" after the buyer-seller visit.',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF78350F), height: 1.35),
+          ),
+          const SizedBox(height: 10),
+          ...requests.map((req) {
+            final buyerName = (req['buyerName'] ?? 'Interested Buyer').toString();
+            final buyerPhone = (req['buyerPhone'] ?? '').toString();
+            final buyerEmail = (req['buyerEmail'] ?? '').toString();
+            final notes = (req['notes'] ?? '').toString();
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: primaryCyan.withValues(alpha: 0.14),
+                        child: Text(
+                          buyerName.isNotEmpty ? buyerName[0].toUpperCase() : 'B',
+                          style: const TextStyle(color: primaryCyan, fontWeight: FontWeight.w800, fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          buyerName,
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: darkText),
+                        ),
+                      ),
+                      if (buyerPhone.isNotEmpty)
+                        InkWell(
+                          onTap: () => _callPhone(buyerPhone),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.phone_rounded, size: 13, color: Color(0xFF047857)),
+                                const SizedBox(width: 4),
+                                Text(
+                                  buyerPhone,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF047857),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (buyerEmail.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('Email: $buyerEmail', style: const TextStyle(fontSize: 11.5, color: secondaryGray)),
+                  ],
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(notes, style: const TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.35)),
+                  ],
+                ],
+              ),
+            );
+          }),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                final res = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PropertyDocumentsScreen(
+                      propertyId: widget.propertyId,
+                      propertyType: typeName,
+                    ),
+                  ),
+                );
+                if (res == true || mounted) _loadAllPropertyData();
+              },
+              icon: const Icon(Icons.upload_file_rounded, size: 16),
+              label: const Text('Upload / Manage Property Documents', style: TextStyle(fontWeight: FontWeight.w700)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD97706),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFinalOffersSection() {
+    final offers = _finalOffers;
+    if (offers.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECFDF5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF10B981), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.local_offer_rounded, size: 18, color: Color(0xFF047857)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Final Offers Received (${offers.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF065F46),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...offers.map((offer) {
+            final isActionable = offer.status == PropertyOfferModel.statusSubmitted ||
+                offer.status == PropertyOfferModel.statusCountered;
+            final isBusy = _processingOfferId == offer.offerId;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'LKR ${_formatLkrAmount(offer.offerAmount)}',
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF065F46),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: offer.color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          offer.status == PropertyOfferModel.statusAccepted
+                              ? 'Selected • Sold'
+                              : offer.statusName,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: offer.color),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              offer.buyerName.isNotEmpty ? offer.buyerName : 'Interested Buyer',
+                              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: darkText),
+                            ),
+                            if (offer.buyerEmail.isNotEmpty)
+                              Text(offer.buyerEmail, style: const TextStyle(fontSize: 11.5, color: secondaryGray)),
+                          ],
+                        ),
+                      ),
+                      if (offer.buyerPhone.isNotEmpty)
+                        IconButton(
+                          onPressed: () => _callPhone(offer.buyerPhone),
+                          icon: const Icon(Icons.phone_in_talk_rounded, color: Color(0xFF10B981), size: 20),
+                          tooltip: 'Call ${offer.buyerPhone}',
+                        ),
+                    ],
+                  ),
+                  if (offer.buyerNotes != null && offer.buyerNotes!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      offer.buyerNotes!.trim(),
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF374151), height: 1.35),
+                    ),
+                  ],
+                  if (isActionable) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: isBusy ? null : () => _declineFinalOffer(offer),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Color(0xFFFCA5A5)),
+                              foregroundColor: const Color(0xFFEF4444),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: const Text('Decline', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: ElevatedButton.icon(
+                            onPressed: isBusy ? null : () => _acceptFinalOffer(offer),
+                            icon: isBusy
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Icon(Icons.verified_rounded, size: 15),
+                            label: Text(
+                              isBusy ? 'Processing...' : 'Select & Sell',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF10B981),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 

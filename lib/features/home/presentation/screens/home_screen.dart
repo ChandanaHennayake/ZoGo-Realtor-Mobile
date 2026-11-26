@@ -8,11 +8,14 @@ import 'my_activities_screen.dart';
 
 import 'package:zogo_realtor/features/seller/presentation/screens/seller_activation_screen.dart';
 import 'package:zogo_realtor/features/seller/presentation/screens/SellerMyPropertiesScreen.dart';
+import 'package:zogo_realtor/features/seller/presentation/widgets/seller_offers_tab.dart';
 import 'package:zogo_realtor/features/buyer/data/services/buyer_favorite_service.dart';
 import 'package:zogo_realtor/features/buyer/data/services/buyer_property_service.dart';
+import 'package:zogo_realtor/features/buyer/data/services/user_notification_service.dart';
 import 'package:zogo_realtor/features/buyer/models/buyer_property_list_item.dart';
 import 'package:zogo_realtor/features/buyer/presentation/screens/buyer_property_details_screen.dart';
 import 'package:zogo_realtor/features/buyer/presentation/widgets/buyer_property_card.dart';
+import 'package:zogo_realtor/features/buyer/presentation/widgets/notifications_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -60,8 +63,10 @@ class _HomeScreenState extends State<HomeScreen> {
   // Services & Controllers
   final BuyerPropertyService _propertyService = BuyerPropertyService();
   final BuyerFavoriteService _favoriteService = BuyerFavoriteService();
+  final UserNotificationService _notificationService = UserNotificationService();
   final ScrollController _homeScrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  int _unreadNotificationsCount = 0;
 
   // Properties Feed State
   final List<BuyerPropertyListItem> _properties = [];
@@ -92,6 +97,17 @@ class _HomeScreenState extends State<HomeScreen> {
     _homeScrollController.addListener(_onHomeScroll);
     _loadMasterFilterData();
     _loadProperties(refresh: true);
+    _loadUnreadNotificationsCount();
+  }
+
+  Future<void> _loadUnreadNotificationsCount() async {
+    if (_hasAgentRole) return;
+    final count = await _notificationService.getUnreadCount();
+    if (mounted) {
+      setState(() {
+        _unreadNotificationsCount = count;
+      });
+    }
   }
 
   @override
@@ -252,26 +268,32 @@ class _HomeScreenState extends State<HomeScreen> {
       return AgentHomeScreen(roles: _roles);
     }
 
+    final tabs = <Widget>[
+      SafeArea(bottom: false, child: _buildHome()),
+      SafeArea(bottom: false, child: _buildListingsTab()),
+      if (_hasSellerRole)
+        const SafeArea(bottom: false, child: SellerOffersTab()),
+      MyActivitiesScreen(
+        hasSellerRole: _hasSellerRole,
+        onExploreProperties: () {
+          setState(() {
+            _selectedIndex = 0;
+          });
+        },
+        onActivateSeller: _handleSell,
+        onListProperty: widget.onListProperty,
+      ),
+    ];
+
+    final safeIndex = _selectedIndex.clamp(0, tabs.length - 1);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          SafeArea(bottom: false, child: _buildHome()),
-          SafeArea(bottom: false, child: _buildListingsTab()),
-          MyActivitiesScreen(
-            hasSellerRole: _hasSellerRole,
-            onExploreProperties: () {
-              setState(() {
-                _selectedIndex = 0;
-              });
-            },
-            onActivateSeller: _handleSell,
-            onListProperty: widget.onListProperty,
-          ),
-        ],
+        index: safeIndex,
+        children: tabs,
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: _buildBottomNavigationBar(safeIndex),
     );
   }
 
@@ -374,6 +396,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   onActivateSeller: widget.onActivateSeller,
                 );
+              },
+              unreadNotificationsCount: _unreadNotificationsCount,
+              onNotificationsTap: () async {
+                await NotificationsSheet.show(
+                  context,
+                  onOpenSellerOffers: _hasSellerRole
+                      ? () {
+                          setState(() {
+                            _selectedIndex = 2;
+                          });
+                        }
+                      : null,
+                );
+                _loadUnreadNotificationsCount();
               },
               searchController: _searchController,
               onSearchChanged: (val) {
@@ -949,9 +985,9 @@ class _HomeScreenState extends State<HomeScreen> {
   // BOTTOM NAVIGATION
   // ============================================================
 
-  Widget _buildBottomNavigationBar() {
+  Widget _buildBottomNavigationBar(int safeIndex) {
     return NavigationBar(
-      selectedIndex: _selectedIndex,
+      selectedIndex: safeIndex,
       onDestinationSelected: (index) {
         setState(() {
           _selectedIndex = index;
@@ -963,18 +999,24 @@ class _HomeScreenState extends State<HomeScreen> {
         alpha: 0.12,
       ),
       height: 72,
-      destinations: const [
-        NavigationDestination(
+      destinations: [
+        const NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home_rounded),
           label: 'Home',
         ),
-        NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.apartment_outlined),
           selectedIcon: Icon(Icons.apartment_rounded),
           label: 'Listings',
         ),
-        NavigationDestination(
+        if (_hasSellerRole)
+          const NavigationDestination(
+            icon: Icon(Icons.local_offer_outlined),
+            selectedIcon: Icon(Icons.local_offer_rounded),
+            label: 'Offers',
+          ),
+        const NavigationDestination(
           icon: Icon(Icons.local_activity_outlined),
           selectedIcon: Icon(Icons.local_activity_rounded),
           label: 'Activity',

@@ -6,6 +6,14 @@ class PropertyOfferModel {
   final String propertyTitle;
   final String propertyReferenceNo;
   final double askingPrice;
+  final String districtName;
+  final String cityName;
+  final String buyerId;
+  final String buyerName;
+  final String buyerEmail;
+  final String buyerPhone;
+  final String sellerId;
+  final String sellerName;
   final double offerAmount;
   final double? counterAmount;
   final String? buyerNotes;
@@ -29,6 +37,14 @@ class PropertyOfferModel {
     required this.propertyTitle,
     required this.propertyReferenceNo,
     required this.askingPrice,
+    this.districtName = '',
+    this.cityName = '',
+    this.buyerId = '',
+    this.buyerName = '',
+    this.buyerEmail = '',
+    this.buyerPhone = '',
+    this.sellerId = '',
+    this.sellerName = '',
     required this.offerAmount,
     this.counterAmount,
     this.buyerNotes,
@@ -113,6 +129,14 @@ class PropertyOfferModel {
       propertyTitle: (json['propertyTitle'] ?? json['PropertyTitle'] ?? 'Property').toString(),
       propertyReferenceNo: (json['propertyReferenceNo'] ?? json['PropertyReferenceNo'] ?? '').toString(),
       askingPrice: askingPriceVal,
+      districtName: (json['districtName'] ?? json['DistrictName'] ?? '').toString(),
+      cityName: (json['cityName'] ?? json['CityName'] ?? '').toString(),
+      buyerId: (json['buyerId'] ?? json['BuyerId'] ?? '').toString(),
+      buyerName: (json['buyerName'] ?? json['BuyerName'] ?? '').toString(),
+      buyerEmail: (json['buyerEmail'] ?? json['BuyerEmail'] ?? '').toString(),
+      buyerPhone: (json['buyerPhone'] ?? json['BuyerPhone'] ?? '').toString(),
+      sellerId: (json['sellerId'] ?? json['SellerId'] ?? '').toString(),
+      sellerName: (json['sellerName'] ?? json['SellerName'] ?? '').toString(),
       offerAmount: offerAmountVal,
       counterAmount: counterAmountVal,
       buyerNotes: json['buyerNotes']?.toString(),

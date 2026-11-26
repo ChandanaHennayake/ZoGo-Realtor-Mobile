@@ -20,8 +20,10 @@ class UserProfileSheet extends StatelessWidget {
 
   static const Color primaryCyan = Color(0xFF00C6D4);
   static const Color purpleAccent = Color(0xFF6366F1);
-  static const Color darkSlate = Color(0xFF0A0D14);
-  static const Color cardDark = Color(0xFF131823);
+  static const Color darkSlate = Color(0xFFFFFFFF);
+  static const Color cardDark = Color(0xFFF8FAFC);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
 
   static Future<void> show(
     BuildContext context, {
@@ -58,7 +60,7 @@ class UserProfileSheet extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black54,
+            color: Color(0x1F0F172A),
             blurRadius: 20,
             offset: Offset(0, -4),
           ),
@@ -75,7 +77,7 @@ class UserProfileSheet extends StatelessWidget {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: const Color(0xFFCBD5E1),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -89,7 +91,7 @@ class UserProfileSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: primaryCyan.withValues(alpha: 0.15),
+                      color: primaryCyan.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(Icons.person_rounded, color: primaryCyan, size: 20),
@@ -98,20 +100,20 @@ class UserProfileSheet extends StatelessWidget {
                   const Text(
                     'User Account & Profile',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: const Icon(Icons.close_rounded, color: textMuted),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
             ),
-            const Divider(color: Colors.white12, height: 24),
+            const Divider(color: Color(0xFFE2E8F0), height: 24),
 
             // Content
             Expanded(
@@ -201,7 +203,7 @@ class UserProfileSheet extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: textPrimary,
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -214,7 +216,7 @@ class UserProfileSheet extends StatelessWidget {
                             email,
                             style: const TextStyle(
                               fontSize: 13,
-                              color: Colors.white60,
+                              color: textMuted,
                             ),
                           ),
                         ),
@@ -247,24 +249,24 @@ class UserProfileSheet extends StatelessWidget {
                             final code = r.toUpperCase();
                             String label = code;
                             Color chipColor = cardDark;
-                            Color textColor = Colors.white70;
+                            Color textColor = textMuted;
 
                             if (code == 'ADM' || code == 'ADMIN') {
                               label = 'Admin';
-                              chipColor = Colors.redAccent.withValues(alpha: 0.2);
+                              chipColor = Colors.redAccent.withValues(alpha: 0.12);
                               textColor = Colors.redAccent;
                             } else if (code == 'AGT') {
                               label = 'Realtor Agent';
-                              chipColor = primaryCyan.withValues(alpha: 0.2);
-                              textColor = primaryCyan;
+                              chipColor = primaryCyan.withValues(alpha: 0.14);
+                              textColor = const Color(0xFF0891B2);
                             } else if (code == 'SEL') {
                               label = 'Verified Seller';
-                              chipColor = purpleAccent.withValues(alpha: 0.2);
+                              chipColor = purpleAccent.withValues(alpha: 0.14);
                               textColor = purpleAccent;
                             } else if (code == 'BYR') {
                               label = 'Buyer';
-                              chipColor = Colors.white10;
-                              textColor = Colors.white;
+                              chipColor = const Color(0xFFF1F5F9);
+                              textColor = textPrimary;
                             }
 
                             return Container(
@@ -272,7 +274,7 @@ class UserProfileSheet extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: chipColor,
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: textColor.withValues(alpha: 0.3)),
+                                border: Border.all(color: textColor.withValues(alpha: 0.25)),
                               ),
                               child: Text(
                                 label,
@@ -297,34 +299,34 @@ class UserProfileSheet extends StatelessWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                purpleAccent.withValues(alpha: 0.2),
-                                primaryCyan.withValues(alpha: 0.1),
+                                purpleAccent.withValues(alpha: 0.1),
+                                primaryCyan.withValues(alpha: 0.08),
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: purpleAccent.withValues(alpha: 0.4)),
+                            border: Border.all(color: purpleAccent.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: purpleAccent.withValues(alpha: 0.3),
+                                  color: purpleAccent.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 22),
+                                child: const Icon(Icons.storefront_rounded, color: purpleAccent, size: 22),
                               ),
                               const SizedBox(width: 14),
-                              Expanded(
+                              const Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: const [
+                                  children: [
                                     Text(
                                       'Become a Seller',
                                       style: TextStyle(
-                                        color: Colors.white,
+                                        color: textPrimary,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 14,
                                       ),
@@ -333,7 +335,7 @@ class UserProfileSheet extends StatelessWidget {
                                     Text(
                                       'Publish properties and connect with certified realtors.',
                                       style: TextStyle(
-                                        color: Colors.white70,
+                                        color: textMuted,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -369,33 +371,26 @@ class UserProfileSheet extends StatelessWidget {
                         Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF0F172A),
-                                primaryCyan.withValues(alpha: 0.12),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            color: primaryCyan.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: primaryCyan.withValues(alpha: 0.4)),
+                            border: Border.all(color: primaryCyan.withValues(alpha: 0.35)),
                           ),
                           child: ListTile(
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: primaryCyan.withValues(alpha: 0.2),
+                                color: primaryCyan.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(Icons.admin_panel_settings_rounded, color: primaryCyan, size: 22),
                             ),
                             title: const Text(
                               'Listing Approval Queue',
-                              style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                             subtitle: const Text(
                               'Review, approve & publish seller listings',
-                              style: TextStyle(color: Colors.white60, fontSize: 11),
+                              style: TextStyle(color: textMuted, fontSize: 11),
                             ),
                             trailing: const Icon(Icons.arrow_forward_ios_rounded, color: primaryCyan, size: 14),
                             onTap: () {
@@ -415,43 +410,43 @@ class UserProfileSheet extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: cardDark,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white10),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Column(
                           children: [
                             ListTile(
                               leading: const Icon(Icons.notifications_none_rounded, color: primaryCyan, size: 20),
-                              title: const Text('Notifications', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Instant alerts on visits & offers', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                              title: const Text('Notifications', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: const Text('Instant alerts on visits & offers', style: TextStyle(color: textMuted, fontSize: 11)),
+                              trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {
                                 Navigator.pop(context);
                               },
                             ),
-                            const Divider(color: Colors.white10, height: 1),
+                            const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.security_rounded, color: Color(0xFF10B981), size: 20),
-                              title: const Text('Privacy & Security', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Role-based verified access', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                              title: const Text('Privacy & Security', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: const Text('Role-based verified access', style: TextStyle(color: textMuted, fontSize: 11)),
+                              trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {},
                             ),
-                            const Divider(color: Colors.white10, height: 1),
+                            const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.dns_rounded, color: primaryCyan, size: 20),
-                              title: const Text('Server Environment', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: Text(ApiConstants.baseUrl, style: const TextStyle(color: Colors.white38, fontSize: 11, fontFamily: 'monospace')),
-                              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                              title: const Text('Server Environment', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: Text(ApiConstants.baseUrl, style: const TextStyle(color: textMuted, fontSize: 11, fontFamily: 'monospace')),
+                              trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {
                                 ServerConfigDialog.show(context);
                               },
                             ),
-                            const Divider(color: Colors.white10, height: 1),
+                            const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
-                              leading: const Icon(Icons.help_outline_rounded, color: Colors.amberAccent, size: 20),
-                              title: const Text('Help & Support', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Contact ZoGo concierge', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                              leading: const Icon(Icons.help_outline_rounded, color: Color(0xFFD97706), size: 20),
+                              title: const Text('Help & Support', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: const Text('Contact ZoGo concierge', style: TextStyle(color: textMuted, fontSize: 11)),
+                              trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {},
                             ),
                           ],
@@ -462,7 +457,7 @@ class UserProfileSheet extends StatelessWidget {
                       // Log out button
                       Container(
                         decoration: BoxDecoration(
-                          color: cardDark,
+                          color: const Color(0xFFFEF2F2),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
                         ),
@@ -476,18 +471,19 @@ class UserProfileSheet extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          subtitle: const Text('Securely clear session from this device', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                          subtitle: const Text('Securely clear session from this device', style: TextStyle(color: textMuted, fontSize: 11)),
                           onTap: () async {
                             final confirm = await showDialog<bool>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                backgroundColor: cardDark,
-                                title: const Text('Log Out', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                                content: const Text('Are you sure you want to sign out from ZoGo Realtor?', style: TextStyle(color: Colors.white70)),
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                title: const Text('Log Out', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
+                                content: const Text('Are you sure you want to sign out from ZoGo Realtor?', style: TextStyle(color: textMuted)),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+                                    child: const Text('Cancel', style: TextStyle(color: textMuted)),
                                   ),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(

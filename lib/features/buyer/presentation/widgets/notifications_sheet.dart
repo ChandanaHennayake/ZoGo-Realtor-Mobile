@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
+import '../../../../core/storage/secure_storage_service.dart';
+import '../../../seller/presentation/screens/seller_property_details_screen.dart';
 import '../../data/services/user_notification_service.dart';
 import '../../models/user_notification_model.dart';
+import '../screens/buyer_property_details_screen.dart';
 
 class NotificationsSheet extends StatefulWidget {
-  const NotificationsSheet({super.key});
+  final VoidCallback? onOpenSellerOffers;
 
-  static Future<void> show(BuildContext context) {
+  const NotificationsSheet({
+    super.key,
+    this.onOpenSellerOffers,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    VoidCallback? onOpenSellerOffers,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => const NotificationsSheet(),
+      builder: (ctx) => NotificationsSheet(
+        onOpenSellerOffers: onOpenSellerOffers,
+      ),
     );
   }
 
@@ -23,10 +36,11 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
   bool _isLoading = true;
   List<UserNotificationModel> _notifications = [];
 
-  static const Color darkBackground = Color(0xFF0A0D14);
-  static const Color surfaceElevated = Color(0xFF131926);
+  static const Color darkBackground = Color(0xFFFFFFFF);
+  static const Color surfaceElevated = Color(0xFFF8FAFC);
   static const Color primaryCyan = Color(0xFF00C6D4);
-  static const Color textMuted = Color(0xFF9CA3AF);
+  static const Color textMuted = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFF0F172A);
 
   @override
   void initState() {
@@ -91,15 +105,59 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
     }
   }
 
+  Future<void> _handleNotificationTap(UserNotificationModel item) async {
+    await _markSingleRead(item);
+    if (!mounted) return;
+
+    final type = item.type.toUpperCase();
+    final refId = item.referenceId?.trim() ?? '';
+    final roles = await SecureStorageService().getUserRoles();
+    if (!mounted) return;
+    final isSeller = roles.any((r) => r.trim().toUpperCase() == 'SEL');
+
+    if ((type == 'FINAL_OFFER_SUBMITTED' || type == 'OFFER_RECEIVED') &&
+        widget.onOpenSellerOffers != null &&
+        isSeller) {
+      Navigator.of(context).pop();
+      widget.onOpenSellerOffers!.call();
+      return;
+    }
+
+    final isPropertyRoute = type == 'DOCUMENTS_REQUESTED' ||
+        type == 'PROPERTY_APPROVED' ||
+        type == 'PROPERTY_STATUS' ||
+        type == 'CHANGES_REQUESTED' ||
+        type == 'PROPERTY_REJECTED' ||
+        (item.referenceType?.toUpperCase() == 'PROPERTY');
+
+    if (isPropertyRoute && refId.isNotEmpty) {
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => isSeller
+              ? SellerPropertyDetailsScreen(propertyId: refId)
+              : BuyerPropertyDetailsScreen(propertyId: refId),
+        ),
+      );
+    }
+  }
+
   IconData _getTypeIcon(String type) {
     switch (type.toUpperCase()) {
-      case 'PROPERTY_APPROVED':
-      case 'PROPERTY_STATUS':
-        return Icons.verified_outlined;
+      case 'DOCUMENTS_REQUESTED':
+        return Icons.description_rounded;
+      case 'FINAL_OFFER_SUBMITTED':
       case 'OFFER_RECEIVED':
       case 'OFFER_COUNTERED':
       case 'OFFER_ACCEPTED':
-        return Icons.handshake_outlined;
+      case 'OFFER_REJECTED':
+        return Icons.local_offer_rounded;
+      case 'PROPERTY_APPROVED':
+      case 'PROPERTY_STATUS':
+        return Icons.verified_outlined;
+      case 'CHANGES_REQUESTED':
+        return Icons.assignment_late_outlined;
       case 'TRANSACTION_INITIATED':
       case 'TRANSACTION_SETTLED':
       case 'TRANSACTION_DEED_SIGNED':
@@ -133,7 +191,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             height: 4,
             margin: const EdgeInsets.only(top: 12, bottom: 8),
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: const Color(0xFFCBD5E1),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -146,7 +204,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                 const Text(
                   'Notifications',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -162,7 +220,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     child: Text(
                       '$unreadCount new',
                       style: const TextStyle(
-                        color: Colors.black,
+                        color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -183,7 +241,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
             ),
           ),
 
-          const Divider(color: Colors.white12, height: 1),
+          const Divider(color: Color(0xFFE2E8F0), height: 1),
 
           // Body
           Expanded(
@@ -212,17 +270,19 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                         itemBuilder: (ctx, index) {
                           final item = _notifications[index];
                           return InkWell(
-                            onTap: () => _markSingleRead(item),
+                            onTap: () => _handleNotificationTap(item),
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: item.isRead ? surfaceElevated : surfaceElevated.withValues(alpha: 0.9),
+                                color: item.isRead
+                                    ? surfaceElevated
+                                    : primaryCyan.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: item.isRead
-                                      ? Colors.white10
-                                      : primaryCyan.withValues(alpha: 0.4),
+                                      ? const Color(0xFFE2E8F0)
+                                      : primaryCyan.withValues(alpha: 0.45),
                                 ),
                               ),
                               child: Row(
@@ -233,7 +293,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                     height: 38,
                                     decoration: BoxDecoration(
                                       color: item.isRead
-                                          ? Colors.white10
+                                          ? const Color(0xFFE2E8F0)
                                           : primaryCyan.withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
@@ -251,9 +311,9 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                         Text(
                                           item.title,
                                           style: TextStyle(
-                                            color: Colors.white,
+                                            color: textPrimary,
                                             fontSize: 14,
-                                            fontWeight: item.isRead ? FontWeight.w500 : FontWeight.bold,
+                                            fontWeight: item.isRead ? FontWeight.w600 : FontWeight.bold,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
@@ -269,7 +329,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                         Text(
                                           '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year} ${item.createdAt.hour.toString().padLeft(2, '0')}:${item.createdAt.minute.toString().padLeft(2, '0')}',
                                           style: const TextStyle(
-                                            color: Colors.white30,
+                                            color: Color(0xFF94A3B8),
                                             fontSize: 10,
                                           ),
                                         ),

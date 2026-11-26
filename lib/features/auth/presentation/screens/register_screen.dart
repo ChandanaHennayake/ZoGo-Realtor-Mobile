@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import '../../../../core/services/agreement_service.dart';
+import '../../../../core/widgets/agreement_acceptance_card.dart';
 
 import '../viewmodels/register_view_model.dart';
 import 'login_screen.dart';
@@ -29,6 +30,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  AgreementModel? _buyerAgreement;
+  bool _loadingAgreement = true;
+  String? _agreementError;
+  bool _acceptedBuyerAgreement = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBuyerAgreement();
+  }
+
+  Future<void> _loadBuyerAgreement() async {
+    setState(() {
+      _loadingAgreement = true;
+      _agreementError = null;
+    });
+    try {
+      final agreement = await AgreementService().getAgreementByType('BUYER');
+      if (!mounted) return;
+      setState(() {
+        _buyerAgreement = agreement;
+        _loadingAgreement = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _agreementError = e.toString().replaceFirst('Exception: ', '');
+        _loadingAgreement = false;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _firstNameController.dispose();
@@ -46,6 +79,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
+    if (!_acceptedBuyerAgreement) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please read and accept the Buyer Agreement before creating an account.'),
+          backgroundColor: Color(0xFFEF4444),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final success = await widget.viewModel.register(
       firstName: _firstNameController.text.trim(),
       lastName: _lastNameController.text.trim(),
@@ -54,6 +98,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ? null
           : _phoneController.text.trim(),
       password: _passwordController.text,
+      acceptBuyerAgreement: _acceptedBuyerAgreement,
+      agreementId: _buyerAgreement?.id,
     );
 
     if (!mounted) return;
@@ -277,13 +323,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 18),
+
+                    AgreementAcceptanceCard(
+                      agreementLabel: 'Buyer Agreement',
+                      agreement: _buyerAgreement,
+                      isLoading: _loadingAgreement,
+                      loadError: _agreementError,
+                      isAccepted: _acceptedBuyerAgreement,
+                      onAcceptedChanged: (v) {
+                        setState(() {
+                          _acceptedBuyerAgreement = v;
+                        });
+                      },
+                      onRetry: _loadBuyerAgreement,
+                    ),
+
+                    const SizedBox(height: 22),
 
                     SizedBox(
                       width: double.infinity,
                       height: 56,
                       child: ElevatedButton(
-                        onPressed: isLoading ? null : _register,
+                        onPressed: (isLoading || !_acceptedBuyerAgreement) ? null : _register,
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               const Color(0xFF00C6D4),
