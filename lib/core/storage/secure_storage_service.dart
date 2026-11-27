@@ -12,6 +12,7 @@ class SecureStorageService {
   static const _rolesKey = 'user_roles';
   static const _tokenExpiryKey = 'access_token_expires_at';
   static const _serverUrlKey = 'custom_server_base_url';
+  static const _localeCodeKey = 'app_locale_code';
 
   final FlutterSecureStorage _storage;
 
@@ -131,6 +132,14 @@ class SecureStorageService {
 
   Future<String?> getServerUrl() {
     return _storage.read(key: _serverUrlKey);
+  }
+
+  Future<void> saveLocaleCode(String code) async {
+    await _storage.write(key: _localeCodeKey, value: code);
+  }
+
+  Future<String?> getLocaleCode() {
+    return _storage.read(key: _localeCodeKey);
   }
 
   Future<void> clearAll() async {
