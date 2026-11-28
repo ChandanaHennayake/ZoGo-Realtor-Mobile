@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/services/agreement_service.dart';
 import '../../../../core/widgets/agreement_acceptance_card.dart';
+import '../../../../l10n/app_localizations.dart';
 
 import '../viewmodels/register_view_model.dart';
 import 'login_screen.dart';
@@ -75,15 +76,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     if (!_acceptedBuyerAgreement) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please read and accept the Buyer Agreement before creating an account.'),
-          backgroundColor: Color(0xFFEF4444),
+        SnackBar(
+          content: Text(l10n.acceptBuyerAgreementError),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -106,8 +109,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created successfully.'),
+        SnackBar(
+          content: Text(l10n.accountCreatedSuccess),
         ),
       );
 
@@ -125,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          message ?? 'Registration failed.',
+          message ?? l10n.registrationFailed,
         ),
       ),
     );
@@ -133,6 +136,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AnimatedBuilder(
       animation: widget.viewModel,
       builder: (context, _) {
@@ -166,9 +171,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Create your account',
-                      style: TextStyle(
+                    Text(
+                      l10n.createYourAccount,
+                      style: const TextStyle(
                         color: Color(0xFF172033),
                         fontSize: 30,
                         fontWeight: FontWeight.w700,
@@ -177,9 +182,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 8),
 
-                    const Text(
-                      'Create an account to find your perfect place.',
-                      style: TextStyle(
+                    Text(
+                      l10n.createAccountSubtitle,
+                      style: const TextStyle(
                         color: Color(0xFF687386),
                         fontSize: 15,
                         height: 1.5,
@@ -193,12 +198,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Expanded(
                           child: _buildTextField(
                             controller: _firstNameController,
-                            label: 'First name',
-                            hint: 'First name',
+                            label: l10n.firstName,
+                            hint: l10n.firstName,
                             validator: (value) {
                               if (value == null ||
                                   value.trim().isEmpty) {
-                                return 'Required';
+                                return l10n.requiredField;
                               }
 
                               return null;
@@ -209,12 +214,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Expanded(
                           child: _buildTextField(
                             controller: _lastNameController,
-                            label: 'Last name',
-                            hint: 'Last name',
+                            label: l10n.lastName,
+                            hint: l10n.lastName,
                             validator: (value) {
                               if (value == null ||
                                   value.trim().isEmpty) {
-                                return 'Required';
+                                return l10n.requiredField;
                               }
 
                               return null;
@@ -228,17 +233,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     _buildTextField(
                       controller: _emailController,
-                      label: 'Email',
-                      hint: 'Enter your email',
+                      label: l10n.email,
+                      hint: l10n.enterYourEmail,
                       keyboardType: TextInputType.emailAddress,
                       validator: (value) {
                         if (value == null ||
                             value.trim().isEmpty) {
-                          return 'Email is required';
+                          return l10n.emailRequired;
                         }
 
                         if (!value.contains('@')) {
-                          return 'Enter a valid email';
+                          return l10n.enterValidEmail;
                         }
 
                         return null;
@@ -249,8 +254,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     _buildTextField(
                       controller: _phoneController,
-                      label: 'Phone number',
-                      hint: 'Enter your phone number',
+                      label: l10n.phoneNumber,
+                      hint: l10n.enterYourPhoneNumber,
                       keyboardType: TextInputType.phone,
                     ),
 
@@ -258,8 +263,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     _buildTextField(
                       controller: _passwordController,
-                      label: 'Password',
-                      hint: 'Create a password',
+                      label: l10n.password,
+                      hint: l10n.createPassword,
                       obscureText: _obscurePassword,
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -277,11 +282,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: (value) {
                         if (value == null ||
                             value.isEmpty) {
-                          return 'Password is required';
+                          return l10n.passwordRequired;
                         }
 
                         if (value.length < 6) {
-                          return 'Password must be at least 6 characters';
+                          return l10n.passwordMinLength;
                         }
 
                         return null;
@@ -292,8 +297,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     _buildTextField(
                       controller: _confirmPasswordController,
-                      label: 'Confirm password',
-                      hint: 'Confirm your password',
+                      label: l10n.confirmPassword,
+                      hint: l10n.confirmYourPassword,
                       obscureText: _obscureConfirmPassword,
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -311,12 +316,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: (value) {
                         if (value == null ||
                             value.isEmpty) {
-                          return 'Confirm your password';
+                          return l10n.confirmYourPassword;
                         }
 
                         if (value !=
                             _passwordController.text) {
-                          return 'Passwords do not match';
+                          return l10n.passwordsDoNotMatch;
                         }
 
                         return null;
@@ -326,7 +331,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 18),
 
                     AgreementAcceptanceCard(
-                      agreementLabel: 'Buyer Agreement',
+                      agreementLabel: l10n.buyerAgreement,
                       agreement: _buyerAgreement,
                       isLoading: _loadingAgreement,
                       loadError: _agreementError,
@@ -372,9 +377,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 ),
                               )
-                            : const Text(
-                                'Create Account',
-                                style: TextStyle(
+                            : Text(
+                                l10n.createAccount,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -396,9 +402,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 );
                               },
-                        child: const Text(
-                          'Already have an account? Sign in',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.alreadyHaveAccountSignIn,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
                             color: Color(0xFFFF2D7A),
                             fontWeight: FontWeight.w600,
                           ),

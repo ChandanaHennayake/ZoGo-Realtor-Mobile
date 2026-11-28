@@ -17,6 +17,7 @@ import '../../../agent/presentation/screens/agent_home_screen.dart';
 import 'package:zogo_realtor/core/constants/api_constants.dart';
 import 'package:zogo_realtor/core/widgets/server_config_dialog.dart';
 import 'package:zogo_realtor/features/seller/data/services/seller_service.dart';
+import 'package:zogo_realtor/l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -141,6 +142,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -162,8 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     _showError(
-      _loginViewModel.errorMessage ??
-          'Login failed. Please try again.',
+      _loginViewModel.errorMessage ?? l10n.loginFailed,
     );
   }
 
@@ -172,6 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // ============================================================
 
   Future<void> _googleLogin() async {
+    final l10n = AppLocalizations.of(context)!;
     FocusScope.of(context).unfocus();
 
     final success =
@@ -187,8 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     _showError(
-      _loginViewModel.errorMessage ??
-          'Google login failed. Please try again.',
+      _loginViewModel.errorMessage ?? l10n.googleLoginFailed,
     );
   }
 
@@ -242,6 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // ============================================================
 
   void _forgotPassword() {
+    final l10n = AppLocalizations.of(context)!;
     final resetEmailController = TextEditingController(text: _emailController.text.trim());
 
     showModalBottomSheet(
@@ -269,24 +272,26 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            const Row(
+            Row(
               children: [
-                Icon(Icons.lock_reset_rounded, color: Color(0xFF00C6D4), size: 24),
-                SizedBox(width: 8),
-                Text(
-                  'Reset Password',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                const Icon(Icons.lock_reset_rounded, color: Color(0xFF00C6D4), size: 24),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.resetPassword,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Enter your registered email address and we will assist you in recovering your account.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+            Text(
+              l10n.resetPasswordDescription,
+              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -294,7 +299,7 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.emailAddress,
               style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
               decoration: InputDecoration(
-                hintText: 'Enter your email',
+                hintText: l10n.enterYourEmail,
                 hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                 prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF64748B), size: 20),
                 filled: true,
@@ -324,7 +329,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Password recovery instructions sent to $email.'),
+                      content: Text(l10n.passwordRecoverySent(email)),
                       backgroundColor: const Color(0xFF10B981),
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -336,7 +341,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
                 ),
-                child: const Text('Send Reset Instructions', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(
+                  l10n.sendResetInstructions,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
@@ -364,6 +373,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isLoading = _loginViewModel.isLoading;
     const primaryCyan = Color(0xFF00C6D4);
 
@@ -383,7 +393,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     if (Navigator.of(context).canPop())
                       IconButton(
-                        tooltip: 'Back',
+                        tooltip: l10n.backTooltip,
                         style: IconButton.styleFrom(
                           backgroundColor: const Color(0xFFF1F5F9),
                           padding: const EdgeInsets.all(8),
@@ -395,7 +405,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     else
                       const SizedBox(width: 40),
                     IconButton(
-                      tooltip: 'Configure Server IP',
+                      tooltip: l10n.configureServerIp,
                       style: IconButton.styleFrom(
                         backgroundColor: const Color(0xFFF1F5F9),
                         padding: const EdgeInsets.all(8),
@@ -420,9 +430,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Welcome Back',
-                        style: TextStyle(
+                      Text(
+                        l10n.welcomeBack,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF0F172A),
@@ -430,10 +441,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Sign in to access your properties & activities',
+                      Text(
+                        l10n.signInSubtitle,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 14,
                           color: Color(0xFF64748B),
                           fontWeight: FontWeight.w400,
@@ -447,9 +458,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 // --------------------------------------------------
                 // Email
                 // --------------------------------------------------
-                const Text(
-                  'Email Address',
-                  style: TextStyle(
+                Text(
+                  l10n.emailAddress,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1E293B),
@@ -464,7 +475,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   enabled: !isLoading,
                   style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
                   decoration: InputDecoration(
-                    hintText: 'Enter your email',
+                    hintText: l10n.enterYourEmail,
                     hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                     prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF64748B), size: 20),
                     border: OutlineInputBorder(
@@ -494,11 +505,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     if (email.isEmpty) {
-                      return 'Please enter your email';
+                      return l10n.pleaseEnterEmail;
                     }
                     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
                     if (!emailRegex.hasMatch(email)) {
-                      return 'Please enter a valid email address';
+                      return l10n.pleaseEnterValidEmail;
                     }
                     return null;
                   },
@@ -508,9 +519,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 // --------------------------------------------------
                 // Password
                 // --------------------------------------------------
-                const Text(
-                  'Password',
-                  style: TextStyle(
+                Text(
+                  l10n.password,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1E293B),
@@ -530,7 +541,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     }
                   },
                   decoration: InputDecoration(
-                    hintText: 'Enter your password',
+                    hintText: l10n.enterYourPassword,
                     hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                     prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF64748B), size: 20),
                     suffixIcon: IconButton(
@@ -573,7 +584,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
+                      return l10n.pleaseEnterPassword;
                     }
                     return null;
                   },
@@ -591,9 +602,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
-                      'Forgot Password?',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.forgotPassword,
+                      style: const TextStyle(
                         color: primaryCyan,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -629,9 +640,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                             ),
                           )
-                        : const Text(
-                            'Sign In',
-                            style: TextStyle(
+                        : Text(
+                            l10n.signIn,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.2,
@@ -650,9 +662,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Text(
-                        'OR CONTINUE WITH',
-                        style: TextStyle(
-                          color: const Color(0xFF94A3B8),
+                        l10n.orContinueWith,
+                        style: const TextStyle(
+                          color: Color(0xFF94A3B8),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
@@ -680,17 +692,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       backgroundColor: Colors.white,
                       elevation: 0,
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _GoogleIcon(),
-                        SizedBox(width: 10),
-                        Text(
-                          'Continue with Google',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF1E293B),
+                        const _GoogleIcon(),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            l10n.continueWithGoogle,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1E293B),
+                            ),
                           ),
                         ),
                       ],
@@ -702,28 +718,31 @@ class _LoginScreenState extends State<LoginScreen> {
                 // --------------------------------------------------
                 // Register Link
                 // --------------------------------------------------
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Don't have an account?",
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 14,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: isLoading ? null : _goToRegister,
-                      child: const Text(
-                        'Create Account',
-                        style: TextStyle(
-                          color: primaryCyan,
-                          fontWeight: FontWeight.w800,
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        l10n.dontHaveAccount,
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
                           fontSize: 14,
                         ),
                       ),
-                    ),
-                  ],
+                      TextButton(
+                        onPressed: isLoading ? null : _goToRegister,
+                        child: Text(
+                          l10n.createAccount,
+                          style: const TextStyle(
+                            color: primaryCyan,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
