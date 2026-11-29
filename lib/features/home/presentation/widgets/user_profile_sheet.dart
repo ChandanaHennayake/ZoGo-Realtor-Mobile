@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/widgets/server_config_dialog.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/screens/get_started_screen.dart';
 import '../../../seller/presentation/screens/seller_activation_screen.dart';
 import '../../../admin/presentation/screens/admin_property_queue_screen.dart';
@@ -43,8 +45,112 @@ class UserProfileSheet extends StatelessWidget {
     );
   }
 
+  Future<void> _showLanguagePicker(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return ListenableBuilder(
+          listenable: LocaleController.instance,
+          builder: (context, _) {
+            final currentCode = LocaleController.instance.currentCode;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.chooseLanguage,
+                      style: const TextStyle(
+                        color: textPrimary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...LocaleController.supportedOptions.map((option) {
+                      final isSelected = option.code == currentCode;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? primaryCyan.withValues(alpha: 0.1)
+                              : cardDark,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isSelected
+                                ? primaryCyan
+                                : const Color(0xFFE2E8F0),
+                          ),
+                        ),
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          leading: Icon(
+                            Icons.language_rounded,
+                            color: isSelected ? primaryCyan : textMuted,
+                            size: 20,
+                          ),
+                          title: Text(
+                            option.nativeLabel,
+                            style: TextStyle(
+                              color: textPrimary,
+                              fontSize: 14,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          trailing: isSelected
+                              ? const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: primaryCyan,
+                                  size: 20,
+                                )
+                              : null,
+                          onTap: () async {
+                            await LocaleController.instance.setLocale(
+                              Locale(option.code),
+                            );
+                            if (ctx.mounted) {
+                              Navigator.pop(ctx);
+                            }
+                          },
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -97,15 +203,16 @@ class UserProfileSheet extends StatelessWidget {
                     child: const Icon(Icons.person_rounded, color: primaryCyan, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    'User Account & Profile',
-                    style: TextStyle(
-                      color: textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      l10n.userAccountProfile,
+                      style: const TextStyle(
+                        color: textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, color: textMuted),
                     onPressed: () => Navigator.pop(context),
@@ -414,10 +521,52 @@ class UserProfileSheet extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
+                            ListenableBuilder(
+                              listenable: LocaleController.instance,
+                              builder: (context, _) {
+                                final currentOption = LocaleController
+                                    .supportedOptions
+                                    .firstWhere(
+                                      (o) =>
+                                          o.code ==
+                                          LocaleController.instance.currentCode,
+                                      orElse: () =>
+                                          LocaleController.supportedOptions.first,
+                                    );
+                                return ListTile(
+                                  leading: const Icon(
+                                    Icons.language_rounded,
+                                    color: primaryCyan,
+                                    size: 20,
+                                  ),
+                                  title: Text(
+                                    l10n.selectLanguage,
+                                    style: const TextStyle(
+                                      color: textPrimary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    currentOption.nativeLabel,
+                                    style: const TextStyle(
+                                      color: textMuted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  trailing: const Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: textMuted,
+                                  ),
+                                  onTap: () => _showLanguagePicker(context),
+                                );
+                              },
+                            ),
+                            const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.notifications_none_rounded, color: primaryCyan, size: 20),
-                              title: const Text('Notifications', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Instant alerts on visits & offers', style: TextStyle(color: textMuted, fontSize: 11)),
+                              title: Text(l10n.notifications, style: const TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: Text(l10n.notificationsSubtitle, style: const TextStyle(color: textMuted, fontSize: 11)),
                               trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {
                                 Navigator.pop(context);
@@ -426,15 +575,15 @@ class UserProfileSheet extends StatelessWidget {
                             const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.security_rounded, color: Color(0xFF10B981), size: 20),
-                              title: const Text('Privacy & Security', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Role-based verified access', style: TextStyle(color: textMuted, fontSize: 11)),
+                              title: Text(l10n.privacySecurity, style: const TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: Text(l10n.privacySecuritySubtitle, style: const TextStyle(color: textMuted, fontSize: 11)),
                               trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {},
                             ),
                             const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.dns_rounded, color: primaryCyan, size: 20),
-                              title: const Text('Server Environment', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              title: Text(l10n.serverEnvironment, style: const TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
                               subtitle: Text(ApiConstants.baseUrl, style: const TextStyle(color: textMuted, fontSize: 11, fontFamily: 'monospace')),
                               trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {
@@ -444,8 +593,8 @@ class UserProfileSheet extends StatelessWidget {
                             const Divider(color: Color(0xFFE2E8F0), height: 1),
                             ListTile(
                               leading: const Icon(Icons.help_outline_rounded, color: Color(0xFFD97706), size: 20),
-                              title: const Text('Help & Support', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                              subtitle: const Text('Contact ZoGo concierge', style: TextStyle(color: textMuted, fontSize: 11)),
+                              title: Text(l10n.helpSupport, style: const TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                              subtitle: Text(l10n.helpSupportSubtitle, style: const TextStyle(color: textMuted, fontSize: 11)),
                               trailing: const Icon(Icons.chevron_right_rounded, color: textMuted),
                               onTap: () {},
                             ),
@@ -463,27 +612,27 @@ class UserProfileSheet extends StatelessWidget {
                         ),
                         child: ListTile(
                           leading: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
-                          title: const Text(
-                            'Sign Out',
-                            style: TextStyle(
+                          title: Text(
+                            l10n.signOut,
+                            style: const TextStyle(
                               color: Colors.redAccent,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          subtitle: const Text('Securely clear session from this device', style: TextStyle(color: textMuted, fontSize: 11)),
+                          subtitle: Text(l10n.signOutSubtitle, style: const TextStyle(color: textMuted, fontSize: 11)),
                           onTap: () async {
                             final confirm = await showDialog<bool>(
                               context: context,
                               builder: (ctx) => AlertDialog(
                                 backgroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                                title: const Text('Log Out', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
-                                content: const Text('Are you sure you want to sign out from ZoGo Realtor?', style: TextStyle(color: textMuted)),
+                                title: Text(l10n.logOutTitle, style: const TextStyle(color: textPrimary, fontWeight: FontWeight.bold)),
+                                content: Text(l10n.logOutConfirm, style: const TextStyle(color: textMuted)),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('Cancel', style: TextStyle(color: textMuted)),
+                                    child: Text(l10n.cancel, style: const TextStyle(color: textMuted)),
                                   ),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
@@ -491,14 +640,17 @@ class UserProfileSheet extends StatelessWidget {
                                       foregroundColor: Colors.white,
                                     ),
                                     onPressed: () => Navigator.pop(ctx, true),
-                                    child: const Text('Log Out'),
+                                    child: Text(l10n.logOutTitle),
                                   ),
                                 ],
                               ),
                             );
 
                             if (confirm == true) {
-                              await SecureStorageService().clearAll();
+                              final savedLocale = LocaleController.instance.currentCode;
+                              final storage = SecureStorageService();
+                              await storage.clearAll();
+                              await storage.saveLocaleCode(savedLocale);
                               if (context.mounted) {
                                 Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(builder: (_) => const GetStartedScreen()),
